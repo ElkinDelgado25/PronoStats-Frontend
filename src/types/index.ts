@@ -1,0 +1,114 @@
+export type Rol = "usuario" | "admin";
+export type EstadoPartido = "programado" | "finalizado";
+export type Resultado1X2 = "local" | "empate" | "visitante";
+
+export interface Usuario {
+  id: number;
+  email: string;
+  nombre: string;
+  rol: Rol;
+}
+
+export interface TokenResponse {
+  access_token: string;
+  token_type: string;
+  usuario: Usuario;
+}
+
+export interface Liga {
+  id: number;
+  nombre: string;
+  pais: string;
+  temporada: string;
+}
+
+export interface Equipo {
+  id: number;
+  nombre: string;
+  liga_id: number;
+  escudo_url: string | null;
+}
+
+export interface ResultadoPartido {
+  goles_local: number;
+  goles_visitante: number;
+  ganador: Resultado1X2;
+}
+
+export interface Partido {
+  id: number;
+  liga_id: number;
+  fecha: string;
+  estado: EstadoPartido;
+  local: Equipo;
+  visitante: Equipo;
+  resultado: ResultadoPartido | null;
+}
+
+export interface FactorPronostico {
+  equipo: string;
+  forma_reciente: number;
+  promedio_goles_favor: number;
+  promedio_goles_contra: number;
+}
+
+export interface Prediccion {
+  partido_id: number;
+  prob_local: number;
+  prob_empate: number;
+  prob_visitante: number;
+  pronostico: Resultado1X2;
+  confianza: number;
+  modelo_version: string;
+  factores: FactorPronostico[];
+}
+
+export interface EquipoStats {
+  equipo_id: number;
+  nombre: string;
+  partidos_jugados: number;
+  victorias: number;
+  empates: number;
+  derrotas: number;
+  goles_favor: number;
+  goles_contra: number;
+  promedio_goles_favor: number;
+  promedio_goles_contra: number;
+}
+
+export interface PuntoTendencia {
+  fecha: string;
+  aciertos: number;
+  fallos: number;
+  precision_acumulada: number;
+}
+
+export interface ModelPerformance {
+  total_evaluadas: number;
+  aciertos: number;
+  fallos: number;
+  precision: number;
+  modelo_version: string;
+  tendencia: PuntoTendencia[];
+}
+
+export interface UsageStats {
+  total_usuarios: number;
+  total_ligas: number;
+  total_equipos: number;
+  total_partidos: number;
+  total_predicciones: number;
+}
+
+export interface Favorito {
+  id: number;
+  equipo: Equipo;
+}
+
+export interface EnfrentamientoH2H {
+  total_partidos: number;
+  victorias_local: number;
+  empates: number;
+  victorias_visitante: number;
+  historial: Partido[];
+}

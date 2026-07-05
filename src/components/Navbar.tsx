@@ -1,0 +1,39 @@
+import { NavLink, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+
+export default function Navbar() {
+  const { usuario, isAdmin, logout } = useAuth();
+  const navigate = useNavigate();
+
+  function handleLogout() {
+    logout();
+    navigate("/login");
+  }
+
+  return (
+    <header className="navbar">
+      <div className="brand">
+        Prono<span>Stats</span>
+      </div>
+      <nav>
+        <NavLink to="/matches">Partidos</NavLink>
+        <NavLink to="/dashboard">Rendimiento</NavLink>
+        <NavLink to="/favorites">Favoritos</NavLink>
+        {isAdmin && <NavLink to="/admin">Administracion</NavLink>}
+      </nav>
+      <div className="user-box">
+        {usuario && (
+          <>
+            <span>
+              {usuario.nombre}
+              {isAdmin ? " (admin)" : ""}
+            </span>
+            <button className="secondary small" onClick={handleLogout}>
+              Salir
+            </button>
+          </>
+        )}
+      </div>
+    </header>
+  );
+}
