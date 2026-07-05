@@ -73,15 +73,15 @@ export default function Dashboard() {
           <div style={{ width: "100%", height: 300 }}>
             <ResponsiveContainer>
               <LineChart data={chartData} margin={{ top: 10, right: 20, left: 0, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#26324f" />
-                <XAxis dataKey="fecha" stroke="#93a1c0" fontSize={12} />
-                <YAxis stroke="#93a1c0" fontSize={12} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#245038" />
+                <XAxis dataKey="fecha" stroke="#93c0a6" fontSize={12} />
+                <YAxis stroke="#93c0a6" fontSize={12} />
                 <Tooltip
                   contentStyle={{
-                    background: "#131c31",
-                    border: "1px solid #26324f",
+                    background: "#0f2117",
+                    border: "1px solid #245038",
                     borderRadius: 8,
-                    color: "#e6ecf7",
+                    color: "#e6f7ec",
                   }}
                 />
                 <Legend />
@@ -89,7 +89,7 @@ export default function Dashboard() {
                   type="monotone"
                   dataKey="precision"
                   name="Precision acumulada (%)"
-                  stroke="#4f8cff"
+                  stroke="#22c55e"
                   strokeWidth={2}
                   dot={false}
                 />
@@ -97,7 +97,7 @@ export default function Dashboard() {
                   type="monotone"
                   dataKey="aciertos"
                   name="Aciertos"
-                  stroke="#37d67a"
+                  stroke="#38bdf8"
                   strokeWidth={2}
                   dot={false}
                 />
