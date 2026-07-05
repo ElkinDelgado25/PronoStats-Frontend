@@ -1,15 +1,17 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
-import ForgotPassword from "./pages/ForgotPassword";
-import Matches from "./pages/Matches";
-import MatchDetail from "./pages/MatchDetail";
-import Favorites from "./pages/Favorites";
-import Dashboard from "./pages/Dashboard";
-import Admin from "./pages/Admin";
+
+const Login = lazy(() => import("./pages/Login"));
+const Register = lazy(() => import("./pages/Register"));
+const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const Matches = lazy(() => import("./pages/Matches"));
+const MatchDetail = lazy(() => import("./pages/MatchDetail"));
+const Favorites = lazy(() => import("./pages/Favorites"));
+const Dashboard = lazy(() => import("./pages/Dashboard"));
+const Admin = lazy(() => import("./pages/Admin"));
 
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
@@ -21,57 +23,59 @@ export default function App() {
   return (
     <div className="app-shell">
       {usuario && !isAuthRoute && <Navbar />}
-      <Routes>
-        <Route path="/login" element={usuario ? <Navigate to="/matches" replace /> : <Login />} />
-        <Route
-          path="/register"
-          element={usuario ? <Navigate to="/matches" replace /> : <Register />}
-        />
-        <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Suspense fallback={<div className="center-note">Cargando...</div>}>
+        <Routes>
+          <Route path="/login" element={usuario ? <Navigate to="/matches" replace /> : <Login />} />
+          <Route
+            path="/register"
+            element={usuario ? <Navigate to="/matches" replace /> : <Register />}
+          />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
 
-        <Route
-          path="/matches"
-          element={
-            <ProtectedRoute>
-              <Matches />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/matches/:id"
-          element={
-            <ProtectedRoute>
-              <MatchDetail />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/favorites"
-          element={
-            <ProtectedRoute>
-              <Favorites />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <Dashboard />
-            </ProtectedRoute>
-          }
-        />
-        <Route
-          path="/admin"
-          element={
-            <ProtectedRoute adminOnly>
-              <Admin />
-            </ProtectedRoute>
-          }
-        />
+          <Route
+            path="/matches"
+            element={
+              <ProtectedRoute>
+                <Matches />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/matches/:id"
+            element={
+              <ProtectedRoute>
+                <MatchDetail />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/favorites"
+            element={
+              <ProtectedRoute>
+                <Favorites />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute>
+                <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute adminOnly>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
 
-        <Route path="*" element={<Navigate to="/matches" replace />} />
-      </Routes>
+          <Route path="*" element={<Navigate to="/matches" replace />} />
+        </Routes>
+      </Suspense>
     </div>
   );
 }
