@@ -17,14 +17,28 @@ const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
 const USER_KEY = "pronostats_user";
 
+// TEMPORAL: desactiva el login. Pon en `false` para volver a exigir autenticacion.
+const AUTH_DISABLED = true;
+const GUEST_USER: Usuario = {
+  id: 0,
+  email: "invitado@pronostats.local",
+  nombre: "Invitado",
+  rol: "admin",
+};
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [usuario, setUsuario] = useState<Usuario | null>(() => {
+    if (AUTH_DISABLED) return GUEST_USER;
     const stored = localStorage.getItem(USER_KEY);
     return stored ? (JSON.parse(stored) as Usuario) : null;
   });
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(!AUTH_DISABLED);
 
   useEffect(() => {
+    if (AUTH_DISABLED) {
+      setLoading(false);
+      return;
+    }
     const token = localStorage.getItem(TOKEN_KEY);
     if (token) {
       authApi

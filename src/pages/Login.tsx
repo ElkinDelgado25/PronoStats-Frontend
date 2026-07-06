@@ -50,7 +50,7 @@ export default function Login() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate("/matches");
+      navigate("/home");
     } catch (err) {
       setError(extractError(err, "No se pudo iniciar sesion"));
     } finally {

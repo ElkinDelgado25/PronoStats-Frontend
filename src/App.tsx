@@ -7,6 +7,7 @@ import { useAuth } from "./context/AuthContext";
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const Home = lazy(() => import("./pages/Home"));
 const Matches = lazy(() => import("./pages/Matches"));
 const MatchDetail = lazy(() => import("./pages/MatchDetail"));
 const Favorites = lazy(() => import("./pages/Favorites"));
@@ -25,13 +26,21 @@ export default function App() {
       {usuario && !isAuthRoute && <Navbar />}
       <Suspense fallback={<div className="center-note">Cargando...</div>}>
         <Routes>
-          <Route path="/login" element={usuario ? <Navigate to="/matches" replace /> : <Login />} />
+          <Route path="/login" element={usuario ? <Navigate to="/home" replace /> : <Login />} />
           <Route
             path="/register"
-            element={usuario ? <Navigate to="/matches" replace /> : <Register />}
+            element={usuario ? <Navigate to="/home" replace /> : <Register />}
           />
           <Route path="/forgot-password" element={<ForgotPassword />} />
 
+          <Route
+            path="/home"
+            element={
+              <ProtectedRoute>
+                <Home />
+              </ProtectedRoute>
+            }
+          />
           <Route
             path="/matches"
             element={
@@ -73,7 +82,7 @@ export default function App() {
             }
           />
 
-          <Route path="*" element={<Navigate to="/matches" replace />} />
+          <Route path="*" element={<Navigate to="/home" replace />} />
         </Routes>
       </Suspense>
     </div>

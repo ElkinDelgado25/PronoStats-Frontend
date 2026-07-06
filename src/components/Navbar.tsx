@@ -16,6 +16,7 @@ export default function Navbar() {
         Prono<span>Stats</span>
       </div>
       <nav>
+        <NavLink to="/home">Inicio</NavLink>
         <NavLink to="/matches">Partidos</NavLink>
         <NavLink to="/dashboard">Rendimiento</NavLink>
         <NavLink to="/favorites">Favoritos</NavLink>

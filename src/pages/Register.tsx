@@ -22,7 +22,7 @@ export default function Register() {
     setLoading(true);
     try {
       await register(email, nombre, password);
-      navigate("/matches");
+      navigate("/home");
     } catch (err) {
       setError(extractError(err, "No se pudo registrar"));
     } finally {

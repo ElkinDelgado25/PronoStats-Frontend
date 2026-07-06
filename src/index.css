@@ -499,3 +499,293 @@ th {
 .btn-apple:hover {
   background: #1a1a1a;
 }
+
+/* ===================== HOME (estilo casa de pronosticos) ===================== */
+.home-layout {
+  display: grid;
+  grid-template-columns: 250px 1fr;
+  gap: 1.25rem;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 860px) {
+  .home-layout {
+    grid-template-columns: 1fr;
+  }
+  .home-sidebar {
+    order: 2;
+  }
+}
+
+/* Sidebar */
+.home-sidebar {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 0.75rem;
+  position: sticky;
+  top: 1rem;
+}
+
+.sidebar-group + .sidebar-group {
+  margin-top: 1rem;
+}
+
+.sidebar-title {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--primary);
+  font-weight: 800;
+  padding: 0.35rem 0.5rem;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--text);
+  border: none;
+  padding: 0.5rem 0.55rem;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.sidebar-item:hover {
+  background: var(--bg-elev-2);
+}
+
+.sidebar-item.active {
+  background: rgba(34, 197, 94, 0.15);
+  color: var(--primary);
+}
+
+.sidebar-item .ico {
+  font-size: 1.05rem;
+  width: 1.4rem;
+  text-align: center;
+}
+
+.sidebar-item .count {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  background: var(--bg-elev-2);
+  border-radius: 999px;
+  padding: 0.1rem 0.45rem;
+}
+
+/* Main */
+.home-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  min-width: 0;
+}
+
+.home-searchbar {
+  display: flex;
+  gap: 0.6rem;
+  align-items: center;
+}
+
+.home-searchbar input {
+  flex: 1;
+}
+
+.chip-row {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+
+.chip {
+  white-space: nowrap;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  padding: 0.4rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.chip.active {
+  background: var(--primary);
+  color: #06120b;
+  border-color: var(--primary);
+}
+
+/* Banners destacados */
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.9rem;
+}
+
+.hero-card {
+  background: linear-gradient(135deg, #14512a 0%, #0f2117 100%);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.hero-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+
+.hero-card .hero-league {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--primary);
+  font-weight: 800;
+}
+
+.hero-card .hero-teams {
+  font-size: 1.05rem;
+  font-weight: 800;
+  margin: 0.4rem 0;
+}
+
+.hero-card .hero-pick {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.6rem;
+  font-size: 0.85rem;
+}
+
+.hero-card .hero-conf {
+  font-weight: 800;
+  color: var(--primary);
+}
+
+/* Bloque de liga con mercados 1 X 2 */
+.market-block {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.market-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: var(--bg-elev-2);
+  border-bottom: 1px solid var(--border);
+  font-weight: 800;
+}
+
+.market-header .market-cols {
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  gap: 0.4rem;
+  text-align: center;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  letter-spacing: 0.5px;
+}
+
+.market-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  transition: background 0.1s ease;
+}
+
+.market-row:last-child {
+  border-bottom: none;
+}
+
+.market-row:hover {
+  background: var(--bg-elev-2);
+}
+
+.market-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  cursor: pointer;
+  min-width: 0;
+  flex: 1;
+}
+
+.market-teams .team {
+  font-weight: 700;
+  font-size: 0.92rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.market-teams .when {
+  font-size: 0.76rem;
+  color: var(--text-dim);
+}
+
+.market-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 62px);
+  gap: 0.4rem;
+}
+
+.market-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.1rem;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.35rem 0;
+  cursor: pointer;
+  min-height: 46px;
+}
+
+.market-cell:hover {
+  border-color: var(--primary);
+}
+
+.market-cell.best {
+  background: rgba(34, 197, 94, 0.16);
+  border-color: var(--primary);
+}
+
+.market-cell .mc-label {
+  font-size: 0.68rem;
+  color: var(--text-dim);
+  font-weight: 700;
+}
+
+.market-cell .mc-val {
+  font-size: 0.95rem;
+  font-weight: 800;
+}
+
+.market-cell.best .mc-val {
+  color: var(--primary);
+}
+
+.market-cell.empty .mc-val {
+  color: var(--text-dim);
+  font-weight: 600;
+}
