@@ -9,6 +9,12 @@ export interface Usuario {
   rol: Rol;
 }
 
+export interface AuthSessionResponse {
+  usuario: Usuario;
+  token_type?: string;
+}
+
+/** @deprecated Solo Swagger; la app usa cookie HttpOnly via AuthSessionResponse */
 export interface TokenResponse {
   access_token: string;
   token_type: string;
@@ -52,6 +58,13 @@ export interface FactorPronostico {
   promedio_goles_contra: number;
 }
 
+export type CategoriaApuesta =
+  | "match_result"
+  | "total_goals"
+  | "btts"
+  | "goal_timing"
+  | "first_scorer";
+
 export interface Prediccion {
   partido_id: number;
   prob_local: number;
@@ -61,6 +74,20 @@ export interface Prediccion {
   confianza: number;
   modelo_version: string;
   factores: FactorPronostico[];
+}
+
+export interface PrediccionCategoria {
+  categoria: CategoriaApuesta;
+  pronostico: string;
+  confianza: number;
+  probabilidades: Record<string, number>;
+  modelo_version: string;
+  factores: Record<string, unknown>[];
+}
+
+export interface PrediccionesPartido {
+  partido_id: number;
+  predicciones: PrediccionCategoria[];
 }
 
 export interface EquipoStats {

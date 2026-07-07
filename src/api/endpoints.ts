@@ -8,17 +8,20 @@ import type {
   ModelPerformance,
   Partido,
   Prediccion,
-  TokenResponse,
+  PrediccionesPartido,
+  AuthSessionResponse,
   UsageStats,
   Usuario,
+  CategoriaApuesta,
 } from "../types";
 
 // ---- Auth (HU-01, HU-02, HU-03) ----
 export const authApi = {
   register: (data: { email: string; nombre: string; password: string }) =>
-    api.post<TokenResponse>("/auth/register", data).then((r) => r.data),
+    api.post<AuthSessionResponse>("/auth/register", data).then((r) => r.data),
   login: (data: { email: string; password: string }) =>
-    api.post<TokenResponse>("/auth/login", data).then((r) => r.data),
+    api.post<AuthSessionResponse>("/auth/login", data).then((r) => r.data),
+  logout: () => api.post<{ mensaje: string }>("/auth/logout").then((r) => r.data),
   forgotPassword: (email: string) =>
     api
       .post<{ mensaje: string; reset_token: string | null }>("/auth/forgot-password", { email })
@@ -41,6 +44,12 @@ export const catalogApi = {
   h2h: (id: number) => api.get<EnfrentamientoH2H>(`/matches/${id}/h2h`).then((r) => r.data),
   prediction: (id: number) =>
     api.get<Prediccion>(`/matches/${id}/prediction`).then((r) => r.data),
+  predictions: (id: number, categoria?: CategoriaApuesta) =>
+    api
+      .get<PrediccionesPartido>(`/matches/${id}/predictions`, {
+        params: categoria ? { categoria } : {},
+      })
+      .then((r) => r.data),
 };
 
 // ---- Favoritos (HU-13) ----

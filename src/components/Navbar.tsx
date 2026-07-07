@@ -20,6 +20,7 @@ export default function Navbar() {
         <NavLink to="/matches">Partidos</NavLink>
         <NavLink to="/dashboard">Rendimiento</NavLink>
         <NavLink to="/favorites">Favoritos</NavLink>
+        <NavLink to="/datos-mock">Datos mock</NavLink>
         {isAdmin && <NavLink to="/admin">Administracion</NavLink>}
       </nav>
       <div className="user-box">

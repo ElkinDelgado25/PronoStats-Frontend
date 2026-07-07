@@ -13,6 +13,7 @@ const MatchDetail = lazy(() => import("./pages/MatchDetail"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
+const MockData = lazy(() => import("./pages/MockData"));
 
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
@@ -70,6 +71,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/datos-mock"
+            element={
+              <ProtectedRoute>
+                <MockData />
               </ProtectedRoute>
             }
           />

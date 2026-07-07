@@ -1,8 +1,7 @@
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
-import { TOKEN_KEY } from "../api/client";
 import { authApi } from "../api/endpoints";
-import type { TokenResponse, Usuario } from "../types";
+import type { Usuario } from "../types";
 
 interface AuthContextValue {
   usuario: Usuario | null;
@@ -15,9 +14,7 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-const USER_KEY = "pronostats_user";
-
-// TEMPORAL: desactiva el login. Pon en `false` para volver a exigir autenticacion.
+// TEMPORAL: desactiva el login. Pon en `false` para usar cookie HttpOnly.
 const AUTH_DISABLED = true;
 const GUEST_USER: Usuario = {
   id: 0,
@@ -27,11 +24,9 @@ const GUEST_USER: Usuario = {
 };
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [usuario, setUsuario] = useState<Usuario | null>(() => {
-    if (AUTH_DISABLED) return GUEST_USER;
-    const stored = localStorage.getItem(USER_KEY);
-    return stored ? (JSON.parse(stored) as Usuario) : null;
-  });
+  const [usuario, setUsuario] = useState<Usuario | null>(() =>
+    AUTH_DISABLED ? GUEST_USER : null
+  );
   const [loading, setLoading] = useState<boolean>(!AUTH_DISABLED);
 
   useEffect(() => {
@@ -39,42 +34,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
       return;
     }
-    const token = localStorage.getItem(TOKEN_KEY);
-    if (token) {
-      authApi
-        .me()
-        .then((u) => {
-          setUsuario(u);
-          localStorage.setItem(USER_KEY, JSON.stringify(u));
-        })
-        .catch(() => {
-          localStorage.removeItem(TOKEN_KEY);
-          localStorage.removeItem(USER_KEY);
-          setUsuario(null);
-        })
-        .finally(() => setLoading(false));
-    } else {
-      setLoading(false);
-    }
+
+    authApi
+      .me()
+      .then(setUsuario)
+      .catch(() => setUsuario(null))
+      .finally(() => setLoading(false));
   }, []);
 
-  function persist(data: TokenResponse) {
-    localStorage.setItem(TOKEN_KEY, data.access_token);
-    localStorage.setItem(USER_KEY, JSON.stringify(data.usuario));
-    setUsuario(data.usuario);
-  }
-
   async function login(email: string, password: string) {
-    persist(await authApi.login({ email, password }));
+    const session = await authApi.login({ email, password });
+    setUsuario(session.usuario);
   }
 
   async function register(email: string, nombre: string, password: string) {
-    persist(await authApi.register({ email, nombre, password }));
+    const session = await authApi.register({ email, nombre, password });
+    setUsuario(session.usuario);
   }
 
-  function logout() {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
+  async function logout() {
+    try {
+      await authApi.logout();
+    } catch {
+      /* cookie ya invalida o sin sesion */
+    }
     setUsuario(null);
   }
 
