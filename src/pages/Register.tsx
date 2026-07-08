@@ -15,8 +15,8 @@ export default function Register() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (password.length < 6) {
-      setError("La contrasena debe tener al menos 6 caracteres");
+    if (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) {
+      setError("La contrasena debe tener al menos 8 caracteres, letras y numeros");
       return;
     }
     setLoading(true);
@@ -52,7 +52,7 @@ export default function Register() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
-              minLength={6}
+              minLength={8}
             />
           </label>
           <button type="submit" disabled={loading}>

@@ -20,7 +20,11 @@ Configura la URL del backend en `.env`:
 
 ```
 VITE_API_URL=http://localhost:8000
+VITE_AUTH_DISABLED=false
 ```
+
+`VITE_AUTH_DISABLED=true` solo funciona con `npm run dev`; los builds de
+produccion siempre usan autenticacion real con cookie HttpOnly.
 
 ## Ejecutar
 
@@ -41,7 +45,7 @@ Usuarios de ejemplo (tras correr `python -m app.seed` en el backend):
 src/
   api/         # cliente axios + funciones tipadas (espejo del contrato del backend)
   types/       # tipos TypeScript del dominio
-  context/     # AuthContext (JWT en localStorage)
+  context/     # AuthContext (cookie HttpOnly, sin JWT en localStorage)
   components/  # Navbar, ProtectedRoute, ProbabilityBar, MatchCard
   pages/       # Login, Register, ForgotPassword, Matches, MatchDetail, Favorites, Dashboard, Admin
   App.tsx      # rutas

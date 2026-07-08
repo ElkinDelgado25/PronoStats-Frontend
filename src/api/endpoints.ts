@@ -28,7 +28,7 @@ export const authApi = {
   logout: () => api.post<{ mensaje: string }>("/auth/logout").then((r) => r.data),
   forgotPassword: (email: string) =>
     api
-      .post<{ mensaje: string; reset_token: string | null }>("/auth/forgot-password", { email })
+      .post<{ mensaje: string }>("/auth/forgot-password", { email })
       .then((r) => r.data),
   me: () => api.get<Usuario>("/auth/me").then((r) => r.data),
 };

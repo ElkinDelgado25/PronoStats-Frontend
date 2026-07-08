@@ -3,8 +3,9 @@ import type { ReactNode } from "react";
 import { authApi } from "../api/endpoints";
 import type { Usuario } from "../types";
 
-/** TEMPORAL: true = modo invitado sin cookie HttpOnly. Cambiar a false en produccion. */
-export const AUTH_DISABLED = true;
+/** Modo invitado solo para desarrollo local, nunca para builds de produccion. */
+export const AUTH_DISABLED =
+  import.meta.env.DEV && import.meta.env.VITE_AUTH_DISABLED === "true";
 
 interface AuthContextValue {
   usuario: Usuario | null;
