@@ -17,6 +17,7 @@ export const etiquetaCategoria: Record<CategoriaApuesta, string> = {
   btts: "Ambos marcan (BTTS)",
   goal_timing: "Timing de goles",
   first_scorer: "Primer gol",
+  double_chance: "Doble oportunidad",
 };
 
 export const descripcionCategoria: Record<CategoriaApuesta, string> = {
@@ -25,6 +26,7 @@ export const descripcionCategoria: Record<CategoriaApuesta, string> = {
   btts: "Si ambos equipos marcan al menos un gol.",
   goal_timing: "Periodo del partido con mayor probabilidad de gol.",
   first_scorer: "Que equipo marca el primer gol (o partido sin goles).",
+  double_chance: "Combinacion de dos resultados del 1X2 (solo en cupon combinadas).",
 };
 
 export const camposCategoria: Record<CategoriaApuesta, string[]> = {
@@ -53,6 +55,11 @@ export const camposCategoria: Record<CategoriaApuesta, string[]> = {
     "probabilidades: local, visitante, sin_goles",
     "factores: lambda_local, lambda_visitante",
   ],
+  double_chance: [
+    "categoria, seleccion, probabilidad, cuota",
+    "probabilidades: local_o_empate, visitante_o_empate, local_o_visitante",
+    "derivado del pronostico 1X2",
+  ],
 };
 
 export const ordenCategorias: CategoriaApuesta[] = [
@@ -72,6 +79,9 @@ export function etiquetaProb(clave: string, partido: Partido): string {
   if (clave === "si") return "Si";
   if (clave === "no") return "No";
   if (clave === "sin_goles") return "Sin goles";
+  if (clave === "local_o_empate") return "Local o empate";
+  if (clave === "visitante_o_empate") return "Visitante o empate";
+  if (clave === "local_o_visitante") return "Local o visitante";
   if (/^\d+-\d+$/.test(clave)) return `${clave} min`;
   return clave;
 }

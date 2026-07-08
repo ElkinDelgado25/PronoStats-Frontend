@@ -10,6 +10,10 @@ import type {
   Prediccion,
   PrediccionesPartido,
   AuthSessionResponse,
+  CombinadaCalcularOut,
+  MercadoCombinada,
+  SeleccionCombinadaIn,
+  TipoCombinada,
   UsageStats,
   Usuario,
   CategoriaApuesta,
@@ -64,6 +68,18 @@ export const favoritesApi = {
 export const statsApi = {
   modelPerformance: () =>
     api.get<ModelPerformance>("/stats/model-performance").then((r) => r.data),
+};
+
+// ---- Combinadas ----
+export const combinadasApi = {
+  mercados: () => api.get<MercadoCombinada[]>("/combinadas/mercados").then((r) => r.data),
+  calcular: (data: {
+    tipo: TipoCombinada;
+    selecciones: SeleccionCombinadaIn[];
+    importe?: number;
+    importe_por_combinacion?: number;
+    sistema_k?: number;
+  }) => api.post<CombinadaCalcularOut>("/combinadas/calcular", data).then((r) => r.data),
 };
 
 // ---- Admin (HU-15, HU-16, HU-17) ----

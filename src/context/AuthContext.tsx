@@ -3,10 +3,16 @@ import type { ReactNode } from "react";
 import { authApi } from "../api/endpoints";
 import type { Usuario } from "../types";
 
+/** TEMPORAL: true = modo invitado sin cookie HttpOnly. Cambiar a false en produccion. */
+export const AUTH_DISABLED = true;
+
 interface AuthContextValue {
   usuario: Usuario | null;
   isAdmin: boolean;
   loading: boolean;
+  /** Sesion real con cookie HttpOnly (no modo invitado). */
+  sesionActiva: boolean;
+  authDesactivado: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (email: string, nombre: string, password: string) => Promise<void>;
   logout: () => void;
@@ -14,8 +20,6 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 
-// TEMPORAL: desactiva el login. Pon en `false` para usar cookie HttpOnly.
-const AUTH_DISABLED = true;
 const GUEST_USER: Usuario = {
   id: 0,
   email: "invitado@pronostats.local",
@@ -53,24 +57,30 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function logout() {
-    try {
-      await authApi.logout();
-    } catch {
-      /* cookie ya invalida o sin sesion */
+    if (!AUTH_DISABLED) {
+      try {
+        await authApi.logout();
+      } catch {
+        /* sin sesion */
+      }
     }
-    setUsuario(null);
+    setUsuario(AUTH_DISABLED ? GUEST_USER : null);
   }
+
+  const sesionActiva = !AUTH_DISABLED && usuario !== null;
 
   const value = useMemo<AuthContextValue>(
     () => ({
       usuario,
       isAdmin: usuario?.rol === "admin",
       loading,
+      sesionActiva,
+      authDesactivado: AUTH_DISABLED,
       login,
       register,
       logout,
     }),
-    [usuario, loading]
+    [usuario, loading, sesionActiva]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

@@ -2,7 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
 export default function Navbar() {
-  const { usuario, isAdmin, logout } = useAuth();
+  const { usuario, isAdmin, logout, authDesactivado, sesionActiva } = useAuth();
   const navigate = useNavigate();
 
   function handleLogout() {
@@ -18,6 +18,7 @@ export default function Navbar() {
       <nav>
         <NavLink to="/home">Inicio</NavLink>
         <NavLink to="/matches">Partidos</NavLink>
+        <NavLink to="/cupon">Cupon</NavLink>
         <NavLink to="/dashboard">Rendimiento</NavLink>
         <NavLink to="/favorites">Favoritos</NavLink>
         <NavLink to="/datos-mock">Datos mock</NavLink>
@@ -28,11 +29,14 @@ export default function Navbar() {
           <>
             <span>
               {usuario.nombre}
+              {authDesactivado ? " (invitado)" : ""}
               {isAdmin ? " (admin)" : ""}
             </span>
-            <button className="secondary small" onClick={handleLogout}>
-              Salir
-            </button>
+            {sesionActiva && (
+              <button className="secondary small" onClick={handleLogout}>
+                Salir
+              </button>
+            )}
           </>
         )}
       </div>

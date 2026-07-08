@@ -63,7 +63,10 @@ export type CategoriaApuesta =
   | "total_goals"
   | "btts"
   | "goal_timing"
-  | "first_scorer";
+  | "first_scorer"
+  | "double_chance";
+
+export type TipoCombinada = "individual" | "multiple" | "sistema";
 
 export interface Prediccion {
   partido_id: number;
@@ -138,4 +141,48 @@ export interface EnfrentamientoH2H {
   empates: number;
   victorias_visitante: number;
   historial: Partido[];
+}
+
+export interface SeleccionCombinadaIn {
+  partido_id: number;
+  categoria: CategoriaApuesta;
+  seleccion: string;
+}
+
+export interface SeleccionCombinadaOut {
+  partido_id: number;
+  partido: string;
+  fecha: string;
+  categoria: string;
+  categoria_label: string;
+  seleccion: string;
+  seleccion_label: string;
+  probabilidad: number;
+  cuota: number;
+}
+
+export interface SubCombinadaOut {
+  selecciones: SeleccionCombinadaOut[];
+  cuota: number;
+  probabilidad: number;
+  importe: number;
+  ganancia_potencial: number;
+}
+
+export interface CombinadaCalcularOut {
+  tipo: TipoCombinada;
+  selecciones: SeleccionCombinadaOut[];
+  cuota_combinada: number | null;
+  probabilidad_combinada: number | null;
+  num_pronosticos: number;
+  valor_total: number;
+  ganancia_potencial: number;
+  sub_combinaciones: SubCombinadaOut[];
+  advertencias: string[];
+}
+
+export interface MercadoCombinada {
+  categoria: string;
+  label: string;
+  selecciones: { key: string; label: string }[];
 }

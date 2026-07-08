@@ -1,14 +1,21 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { favoritesApi } from "../api/endpoints";
 import { extractError } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import type { Favorito } from "../types";
 
 export default function Favorites() {
+  const { sesionActiva, authDesactivado } = useAuth();
   const [favoritos, setFavoritos] = useState<Favorito[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   function cargar() {
+    if (!sesionActiva) {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     favoritesApi
       .list()
@@ -17,11 +24,29 @@ export default function Favorites() {
       .finally(() => setLoading(false));
   }
 
-  useEffect(cargar, []);
+  useEffect(cargar, [sesionActiva]);
 
   async function quitar(equipoId: number) {
     await favoritesApi.remove(equipoId);
     setFavoritos((prev) => prev.filter((f) => f.equipo.id !== equipoId));
+  }
+
+  if (!sesionActiva) {
+    return (
+      <div className="container">
+        <h1>Mis equipos favoritos</h1>
+        <div className="alert warn">
+          {authDesactivado
+            ? "Modo invitado activo. Cambia AUTH_DISABLED a false en AuthContext para usar favoritos con sesion real."
+            : "Inicia sesion para ver y guardar tus equipos favoritos."}
+        </div>
+        {!authDesactivado && (
+          <p>
+            <Link to="/login">Ir a login</Link>
+          </p>
+        )}
+      </div>
+    );
   }
 
   return (

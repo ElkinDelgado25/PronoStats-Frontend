@@ -846,3 +846,27 @@ th {
   color: var(--text-dim);
   font-weight: 600;
 }
+
+.cupon-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.cupon-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.cupon-item:last-child {
+  border-bottom: none;
+}
+
+.cupon-resultado strong {
+  display: block;
+  font-size: 1.1rem;
+}

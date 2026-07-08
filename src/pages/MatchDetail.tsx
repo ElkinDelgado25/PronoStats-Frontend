@@ -10,6 +10,8 @@ import { catalogApi, favoritesApi } from "../api/endpoints";
 
 import { extractError } from "../api/client";
 
+import { useAuth } from "../context/AuthContext";
+
 import type {
 
   CategoriaApuesta,
@@ -39,6 +41,8 @@ import {
 
 
 export default function MatchDetail() {
+
+  const { sesionActiva } = useAuth();
 
   const { id } = useParams();
 
@@ -102,22 +106,21 @@ export default function MatchDetail() {
 
 
 
-    favoritesApi
+    if (sesionActiva) {
+      favoritesApi
+        .list()
+        .then((favs: Favorito[]) => setFavoritos(favs.map((f) => f.equipo.id)))
+        .catch(() => undefined);
+    }
 
-      .list()
-
-      .then((favs: Favorito[]) => setFavoritos(favs.map((f) => f.equipo.id)))
-
-      .catch(() => undefined);
-
-  }, [partidoId]);
+  }, [partidoId, sesionActiva]);
 
 
 
   async function toggleFavorito(equipoId: number) {
+    if (!sesionActiva) return;
 
     try {
-
       if (favoritos.includes(equipoId)) {
 
         await favoritesApi.remove(equipoId);

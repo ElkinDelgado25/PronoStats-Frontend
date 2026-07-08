@@ -14,6 +14,7 @@ const Favorites = lazy(() => import("./pages/Favorites"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
 const MockData = lazy(() => import("./pages/MockData"));
+const Cupon = lazy(() => import("./pages/Cupon"));
 
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
 
@@ -71,6 +72,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/cupon"
+            element={
+              <ProtectedRoute>
+                <Cupon />
               </ProtectedRoute>
             }
           />
