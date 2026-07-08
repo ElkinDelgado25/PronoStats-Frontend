@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import PredictionCategoryView from "../components/PredictionCategoryView";
-import { MOCK_PARTIDO, MOCK_PREDICCIONES, MOCK_PREDICCION_1X2 } from "../data/mockPredictions";
+import LeagueFlag from "../components/LeagueFlag";
+import { MOCK_LIGA, MOCK_PARTIDO, MOCK_PREDICCIONES, MOCK_PREDICCION_1X2 } from "../data/mockPredictions";
 import {
   camposCategoria,
   descripcionCategoria,
@@ -30,8 +31,9 @@ export default function MockData() {
       <div className="card" style={{ marginTop: "1rem" }}>
         <h1 style={{ margin: 0 }}>Partido de ejemplo</h1>
         <p className="muted">
-          {MOCK_PARTIDO.local.nombre} vs {MOCK_PARTIDO.visitante.nombre} —{" "}
-          {new Date(MOCK_PARTIDO.fecha).toLocaleString("es")}
+          <LeagueFlag pais={MOCK_LIGA.pais} escudoUrl={MOCK_LIGA.escudo_url} size={20} />{" "}
+          {MOCK_LIGA.nombre} ({MOCK_LIGA.pais}) — {MOCK_PARTIDO.local.nombre} vs{" "}
+          {MOCK_PARTIDO.visitante.nombre} — {new Date(MOCK_PARTIDO.fecha).toLocaleString("es")}
         </p>
       </div>
 

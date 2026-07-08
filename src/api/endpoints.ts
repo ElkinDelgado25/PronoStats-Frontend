@@ -2,16 +2,21 @@ import { api } from "./client";
 import type {
   EnfrentamientoH2H,
   Equipo,
+  EquipoComparacion,
   EquipoStats,
   Favorito,
+  HistorialAnalisis,
   Liga,
   ModelPerformance,
   Partido,
   Prediccion,
   PrediccionesPartido,
   AuthSessionResponse,
+  Boleto,
+  Cartera,
   CombinadaCalcularOut,
   MercadoCombinada,
+  MovimientoCartera,
   SeleccionCombinadaIn,
   TipoCombinada,
   UsageStats,
@@ -42,6 +47,12 @@ export const catalogApi = {
       .then((r) => r.data),
   teamStats: (equipoId: number) =>
     api.get<EquipoStats>(`/teams/${equipoId}/stats`).then((r) => r.data),
+  compareTeams: (equipoAId: number, equipoBId: number) =>
+    api
+      .get<EquipoComparacion>("/teams/compare", {
+        params: { equipo_a_id: equipoAId, equipo_b_id: equipoBId },
+      })
+      .then((r) => r.data),
   matches: (params: { league_id?: number; fecha?: string; estado?: string }) =>
     api.get<Partido[]>("/matches", { params }).then((r) => r.data),
   match: (id: number) => api.get<Partido>(`/matches/${id}`).then((r) => r.data),
@@ -64,6 +75,19 @@ export const favoritesApi = {
   remove: (equipoId: number) => api.delete(`/favorites/${equipoId}`).then((r) => r.data),
 };
 
+// ---- Historial de analisis (HU-14) ----
+export const analysisHistoryApi = {
+  list: () => api.get<HistorialAnalisis[]>("/analysis-history").then((r) => r.data),
+  record: (data: { partido_id: number; categoria?: CategoriaApuesta }) =>
+    api
+      .post<HistorialAnalisis>("/analysis-history", {
+        partido_id: data.partido_id,
+        categoria: data.categoria ?? "match_result",
+      })
+      .then((r) => r.data),
+  remove: (id: number) => api.delete(`/analysis-history/${id}`).then((r) => r.data),
+};
+
 // ---- Metricas ----
 export const statsApi = {
   modelPerformance: () =>
@@ -80,6 +104,25 @@ export const combinadasApi = {
     importe_por_combinacion?: number;
     sistema_k?: number;
   }) => api.post<CombinadaCalcularOut>("/combinadas/calcular", data).then((r) => r.data),
+};
+
+// ---- Boletos y cartera ----
+export const walletApi = {
+  balance: () => api.get<Cartera>("/wallet").then((r) => r.data),
+  deposit: (monto: number, metodo: "mock" | "stripe" = "mock") =>
+    api.post<MovimientoCartera>("/wallet/depositos", { monto, metodo }).then((r) => r.data),
+};
+
+export const boletosApi = {
+  create: (data: {
+    tipo: TipoCombinada;
+    selecciones: SeleccionCombinadaIn[];
+    importe: number;
+    importe_por_combinacion?: number;
+    sistema_k?: number;
+  }) => api.post<Boleto>("/boletos", data).then((r) => r.data),
+  mine: () => api.get<Boleto[]>("/boletos").then((r) => r.data),
+  consult: (uuid: string) => api.get<Boleto>(`/boletos/consulta/${uuid}`).then((r) => r.data),
 };
 
 // ---- Admin (HU-15, HU-16, HU-17) ----

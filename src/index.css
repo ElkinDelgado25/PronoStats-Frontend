@@ -343,6 +343,24 @@ button.small {
   font-size: 0.8rem;
 }
 
+.button-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+  background: var(--bg-elev-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+}
+
+.button-link:hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
 /* Auth layout */
 .auth-wrap {
   min-height: 100vh;
@@ -391,6 +409,12 @@ button.small {
   background: rgba(55, 214, 122, 0.12);
   color: var(--success);
   border: 1px solid rgba(55, 214, 122, 0.3);
+}
+
+.alert.warn {
+  background: rgba(255, 204, 77, 0.12);
+  color: var(--warning);
+  border: 1px solid rgba(255, 204, 77, 0.3);
 }
 
 /* Tables */
@@ -631,6 +655,39 @@ th {
   text-align: center;
 }
 
+.sidebar-item .ico-img {
+  flex-shrink: 0;
+}
+
+.sidebar-liga-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.sidebar-pais {
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.league-flag {
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.league-flag-emoji {
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.chip-liga {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
 .sidebar-item .count {
   margin-left: auto;
   font-size: 0.72rem;
@@ -704,6 +761,9 @@ th {
 }
 
 .hero-card .hero-league {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
   font-size: 0.72rem;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -869,4 +929,77 @@ th {
 .cupon-resultado strong {
   display: block;
   font-size: 1.1rem;
+}
+
+.cupon-chat-layout {
+  max-width: 900px;
+}
+
+.cupon-chat-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 420px;
+  padding: 0;
+  overflow: hidden;
+}
+
+.cupon-chat-messages {
+  flex: 1;
+  padding: 1rem;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: 360px;
+}
+
+.cupon-chat-compose {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev-2);
+}
+
+.chat-bubble {
+  max-width: 85%;
+  padding: 0.65rem 0.85rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+
+.chat-bot {
+  align-self: flex-start;
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+}
+
+.chat-user {
+  align-self: flex-end;
+  background: rgba(34, 197, 94, 0.15);
+  border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.chat-ticket {
+  align-self: flex-start;
+  background: rgba(59, 130, 246, 0.12);
+  border: 1px solid rgba(59, 130, 246, 0.35);
+}
+
+.chat-uuid {
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+}
+
+.chat-uuid code {
+  word-break: break-all;
+}
+
+.cupon-actions-top {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
 }

@@ -6,7 +6,7 @@ import PredictionCategoryView from "../components/PredictionCategoryView";
 
 import { mergeConMocks } from "../data/mockPredictions";
 
-import { catalogApi, favoritesApi } from "../api/endpoints";
+import { analysisHistoryApi, catalogApi, favoritesApi } from "../api/endpoints";
 
 import { extractError } from "../api/client";
 
@@ -114,6 +114,15 @@ export default function MatchDetail() {
     }
 
   }, [partidoId, sesionActiva]);
+
+  useEffect(() => {
+    if (!sesionActiva || predicciones.length === 0) return;
+    if (!predicciones.some((p) => p.categoria === categoriaActiva)) return;
+
+    analysisHistoryApi
+      .record({ partido_id: partidoId, categoria: categoriaActiva })
+      .catch(() => undefined);
+  }, [categoriaActiva, partidoId, predicciones, sesionActiva]);
 
 
 
@@ -446,5 +455,4 @@ export default function MatchDetail() {
   );
 
 }
-
 

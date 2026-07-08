@@ -1,18 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import LeagueFlag from "../components/LeagueFlag";
 import { catalogApi } from "../api/endpoints";
 import type { Liga, Partido, Prediccion } from "../types";
-
-const CATEGORIAS = [
-  { ico: "⚽", nombre: "Futbol" },
-  { ico: "🏀", nombre: "Baloncesto" },
-  { ico: "🎾", nombre: "Tenis" },
-  { ico: "⚾", nombre: "Beisbol" },
-  { ico: "🏐", nombre: "Voleibol" },
-  { ico: "🎮", nombre: "eSports" },
-  { ico: "🏈", nombre: "Futbol Americano" },
-  { ico: "🥊", nombre: "Boxeo" },
-];
 
 function formatFecha(iso: string): string {
   return new Date(iso).toLocaleString("es", {
@@ -103,17 +93,18 @@ export default function Home() {
   }, [ligas, partidosFiltrados]);
 
   const nombreLiga = (id: number) => ligas.find((l) => l.id === id)?.nombre ?? "Liga";
+  const ligaDe = (id: number) => ligas.find((l) => l.id === id);
 
   return (
     <div className="home-layout">
       <aside className="home-sidebar">
         <div className="sidebar-group">
-          <div className="sidebar-title">Populares</div>
+          <div className="sidebar-title">Futbol</div>
           <button
             className={`sidebar-item ${ligaSel === null ? "active" : ""}`}
             onClick={() => setLigaSel(null)}
           >
-            <span className="ico">🔥</span>
+            <span className="ico">⚽</span>
             Todos los partidos
             <span className="count">{partidos.length}</span>
           </button>
@@ -123,19 +114,12 @@ export default function Home() {
               className={`sidebar-item ${ligaSel === l.id ? "active" : ""}`}
               onClick={() => setLigaSel(l.id)}
             >
-              <span className="ico">⚽</span>
-              {l.nombre}
+              <LeagueFlag pais={l.pais} escudoUrl={l.escudo_url} size={20} className="ico-img" />
+              <span className="sidebar-liga-text">
+                <span>{l.nombre}</span>
+                <span className="muted sidebar-pais">{l.pais}</span>
+              </span>
               <span className="count">{conteoPorLiga[l.id] ?? 0}</span>
-            </button>
-          ))}
-        </div>
-
-        <div className="sidebar-group">
-          <div className="sidebar-title">Explorar deportes</div>
-          {CATEGORIAS.map((c) => (
-            <button key={c.nombre} className="sidebar-item" title="Proximamente">
-              <span className="ico">{c.ico}</span>
-              {c.nombre}
             </button>
           ))}
         </div>
@@ -147,8 +131,7 @@ export default function Home() {
             Prono<span style={{ color: "var(--primary)" }}>Stats</span>
           </h1>
           <p className="muted" style={{ marginTop: 0 }}>
-            Pronosticos por estadisticas para los proximos partidos. Con fines analiticos y
-            educativos.
+            Pronosticos de futbol por estadisticas. Ligas de America con datos reales del dataset.
           </p>
         </div>
 
@@ -170,9 +153,10 @@ export default function Home() {
           {ligas.map((l) => (
             <button
               key={l.id}
-              className={`chip ${ligaSel === l.id ? "active" : ""}`}
+              className={`chip chip-liga ${ligaSel === l.id ? "active" : ""}`}
               onClick={() => setLigaSel(l.id)}
             >
+              <LeagueFlag pais={l.pais} escudoUrl={l.escudo_url} size={18} />
               {l.nombre}
             </button>
           ))}
@@ -189,13 +173,19 @@ export default function Home() {
             <div className="hero-grid">
               {destacados.map((p) => {
                 const pred = predicciones[p.id];
+                const liga = ligaDe(p.liga_id);
                 return (
                   <div
                     key={p.id}
                     className="hero-card"
                     onClick={() => navigate(`/matches/${p.id}`)}
                   >
-                    <div className="hero-league">{nombreLiga(p.liga_id)}</div>
+                    <div className="hero-league">
+                      {liga && (
+                        <LeagueFlag pais={liga.pais} escudoUrl={liga.escudo_url} size={18} />
+                      )}
+                      {nombreLiga(p.liga_id)}
+                    </div>
                     <div className="hero-teams">
                       {p.local.nombre} vs {p.visitante.nombre}
                     </div>
@@ -215,16 +205,20 @@ export default function Home() {
 
         {!loading && porLiga.length === 0 && !error && (
           <div className="center-note">
-            No hay partidos programados para pronosticar. Crea partidos desde el panel de
-            Administracion.
+            No hay partidos programados para pronosticar.
           </div>
         )}
 
         {porLiga.map(({ liga, partidos: items }) => (
           <section key={liga.id} className="market-block">
             <div className="market-header">
-              <span className="ico">⚽</span>
-              {liga.nombre}
+              <LeagueFlag pais={liga.pais} escudoUrl={liga.escudo_url} size={24} />
+              <span>
+                {liga.nombre}
+                <span className="muted" style={{ marginLeft: "0.35rem", fontWeight: 500 }}>
+                  ({liga.pais})
+                </span>
+              </span>
               <div className="market-cols">
                 <span>1</span>
                 <span>X</span>

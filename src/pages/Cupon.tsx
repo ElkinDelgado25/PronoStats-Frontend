@@ -1,7 +1,10 @@
-import { useEffect, useState } from "react";
-import { catalogApi, combinadasApi } from "../api/endpoints";
+import { useEffect, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import { boletosApi, catalogApi, combinadasApi, walletApi } from "../api/endpoints";
 import { extractError } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import type {
+  Boleto,
   CombinadaCalcularOut,
   MercadoCombinada,
   Partido,
@@ -11,9 +14,18 @@ import type {
 
 interface LegDraft extends SeleccionCombinadaIn {
   key: string;
+  label: string;
+}
+
+interface ChatMsg {
+  id: string;
+  role: "bot" | "user" | "system" | "ticket";
+  text: string;
+  uuid?: string;
 }
 
 export default function Cupon() {
+  const { sesionActiva, authDesactivado } = useAuth();
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [mercados, setMercados] = useState<MercadoCombinada[]>([]);
   const [tipo, setTipo] = useState<TipoCombinada>("multiple");
@@ -23,9 +35,18 @@ export default function Cupon() {
   const [seleccion, setSeleccion] = useState("local");
   const [importe, setImporte] = useState("10");
   const [sistemaK, setSistemaK] = useState("2");
+  const [saldo, setSaldo] = useState<number | null>(null);
   const [resultado, setResultado] = useState<CombinadaCalcularOut | null>(null);
+  const [messages, setMessages] = useState<ChatMsg[]>([
+    {
+      id: "welcome",
+      role: "bot",
+      text: "Hola. Arma tu combinada: elige partido, mercado y seleccion. Te voy mostrando cada pick en el chat.",
+    },
+  ]);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     Promise.all([
@@ -40,35 +61,46 @@ export default function Cupon() {
       .catch((err) => setError(extractError(err)));
   }, []);
 
+  useEffect(() => {
+    if (sesionActiva) {
+      walletApi.balance().then((c) => setSaldo(c.saldo)).catch(() => undefined);
+    }
+  }, [sesionActiva]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, legs]);
+
   const mercadoActual = mercados.find((m) => m.categoria === categoria);
   const seleccionesDisponibles = mercadoActual?.selecciones ?? [];
 
-  useEffect(() => {
-    if (seleccionesDisponibles.length && !seleccionesDisponibles.some((s) => s.key === seleccion)) {
-      setSeleccion(seleccionesDisponibles[0].key);
-    }
-  }, [categoria, seleccionesDisponibles, seleccion]);
+  function pushMsg(msg: Omit<ChatMsg, "id">) {
+    setMessages((prev) => [...prev, { ...msg, id: `${Date.now()}-${prev.length}` }]);
+  }
 
   function agregarSeleccion() {
     if (!partidoId) return;
+    const p = partidos.find((x) => x.id === Number(partidoId));
+    const mercado = mercados.find((m) => m.categoria === categoria);
+    const sel = mercado?.selecciones.find((s) => s.key === seleccion);
+    const label = `${p?.local.nombre} vs ${p?.visitante.nombre} — ${mercado?.label}: ${sel?.label ?? seleccion}`;
+
     const leg: LegDraft = {
       key: `${partidoId}-${categoria}-${seleccion}-${Date.now()}`,
       partido_id: Number(partidoId),
       categoria: categoria as SeleccionCombinadaIn["categoria"],
       seleccion,
+      label,
     };
     setLegs((prev) => [...prev, leg]);
     setResultado(null);
-  }
-
-  function quitarLeg(key: string) {
-    setLegs((prev) => prev.filter((l) => l.key !== key));
-    setResultado(null);
+    pushMsg({ role: "user", text: `+ ${label}` });
+    pushMsg({ role: "bot", text: `Agregado al cupon (${legs.length + 1} seleccion${legs.length ? "es" : ""}).` });
   }
 
   async function calcular() {
     if (legs.length === 0) {
-      setError("Agrega al menos una seleccion al cupon");
+      setError("Agrega al menos una seleccion");
       return;
     }
     setLoading(true);
@@ -86,6 +118,49 @@ export default function Cupon() {
         sistema_k: tipo === "sistema" ? Number(sistemaK) || 2 : undefined,
       });
       setResultado(res);
+      pushMsg({
+        role: "bot",
+        text: `Resumen ${tipo}: ${res.num_pronosticos} pronostico(s), total $${res.valor_total.toFixed(2)}, ganancia potencial $${res.ganancia_potencial.toFixed(2)}${res.cuota_combinada ? `, cuota ${res.cuota_combinada}` : ""}.`,
+      });
+    } catch (err) {
+      setError(extractError(err));
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function confirmarBoleto() {
+    if (!sesionActiva) {
+      setError("Inicia sesion para emitir boletos y usar tu cartera.");
+      return;
+    }
+    if (legs.length === 0) {
+      setError("Agrega selecciones primero");
+      return;
+    }
+    setLoading(true);
+    setError("");
+    try {
+      const boleto: Boleto = await boletosApi.create({
+        tipo,
+        selecciones: legs.map(({ partido_id, categoria: cat, seleccion: sel }) => ({
+          partido_id,
+          categoria: cat,
+          seleccion: sel,
+        })),
+        importe: Number(importe) || 0,
+        importe_por_combinacion: Number(importe) || 0,
+        sistema_k: tipo === "sistema" ? Number(sistemaK) || 2 : undefined,
+      });
+      pushMsg({
+        role: "ticket",
+        text: `Boleto emitido. Guarda este codigo para consultar si ganaste o perdiste.`,
+        uuid: boleto.uuid,
+      });
+      setLegs([]);
+      setResultado(null);
+      const cartera = await walletApi.balance();
+      setSaldo(cartera.saldo);
     } catch (err) {
       setError(extractError(err));
     } finally {
@@ -94,30 +169,66 @@ export default function Cupon() {
   }
 
   return (
-    <div className="container">
-      <h1>Cupon de pronosticos</h1>
-      <p className="muted">Arma combinadas individuales, multiples o de sistema.</p>
+    <div className="container cupon-chat-layout">
+      <div className="row spread" style={{ alignItems: "flex-start" }}>
+        <div>
+          <h1 style={{ margin: 0 }}>Cupon combinadas</h1>
+          <p className="muted" style={{ marginTop: "0.35rem" }}>
+            Arma tu apuesta como un chat. Al confirmar recibes un UUID de boleto.
+          </p>
+        </div>
+        <div className="cupon-actions-top">
+          {sesionActiva && saldo !== null && (
+            <span className="badge">
+              Saldo: <strong>${saldo.toFixed(2)}</strong>
+            </span>
+          )}
+          <Link to="/cartera" className="mock-link">
+            Cartera
+          </Link>
+          <Link to="/consulta-boleto" className="mock-link">
+            Consultar boleto
+          </Link>
+        </div>
+      </div>
 
-      <div className="tabs" style={{ marginBottom: "1rem" }}>
+      {authDesactivado && (
+        <div className="alert warn">
+          Modo invitado: puedes armar el cupon, pero para emitir boleto con UUID activa sesion real
+          (AUTH_DISABLED=false + login).
+        </div>
+      )}
+
+      <div className="tabs" style={{ margin: "1rem 0" }}>
         {(["individual", "multiple", "sistema"] as TipoCombinada[]).map((t) => (
           <button
             key={t}
             className={tipo === t ? "active" : ""}
-            onClick={() => {
-              setTipo(t);
-              setResultado(null);
-            }}
+            onClick={() => setTipo(t)}
           >
             {t === "individual" ? "Individual" : t === "multiple" ? "Multiple" : "Sistema"}
           </button>
         ))}
       </div>
 
-      <div className="card" style={{ marginBottom: "1rem" }}>
-        <h3>Agregar seleccion</h3>
-        <div className="grid cols-3" style={{ gap: "0.75rem" }}>
-          <label>
-            Partido
+      <div className="cupon-chat-panel card">
+        <div className="cupon-chat-messages">
+          {messages.map((m) => (
+            <div key={m.id} className={`chat-bubble chat-${m.role}`}>
+              {m.text}
+              {m.uuid && (
+                <div className="chat-uuid">
+                  <code>{m.uuid}</code>
+                  <Link to={`/consulta-boleto?uuid=${m.uuid}`}>Consultar estado</Link>
+                </div>
+              )}
+            </div>
+          ))}
+          <div ref={chatEndRef} />
+        </div>
+
+        <div className="cupon-chat-compose">
+          <div className="grid cols-3" style={{ gap: "0.5rem" }}>
             <select value={partidoId} onChange={(e) => setPartidoId(e.target.value)}>
               {partidos.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -125,9 +236,6 @@ export default function Cupon() {
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            Mercado
             <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
               {mercados.map((m) => (
                 <option key={m.categoria} value={m.categoria}>
@@ -135,9 +243,6 @@ export default function Cupon() {
                 </option>
               ))}
             </select>
-          </label>
-          <label>
-            Seleccion
             <select value={seleccion} onChange={(e) => setSeleccion(e.target.value)}>
               {seleccionesDisponibles.map((s) => (
                 <option key={s.key} value={s.key}>
@@ -145,119 +250,73 @@ export default function Cupon() {
                 </option>
               ))}
             </select>
-          </label>
-        </div>
-        <button style={{ marginTop: "0.75rem" }} onClick={agregarSeleccion}>
-          + Agregar al cupon
-        </button>
-      </div>
-
-      <div className="card" style={{ marginBottom: "1rem" }}>
-        <div className="row spread">
-          <h3>Cupon ({legs.length})</h3>
-          {legs.length > 0 && (
-            <button className="secondary small" onClick={() => setLegs([])}>
-              Limpiar todo
+          </div>
+          <div className="row" style={{ marginTop: "0.5rem", gap: "0.5rem", flexWrap: "wrap" }}>
+            <button onClick={agregarSeleccion}>Agregar al chat</button>
+            <button className="secondary" onClick={calcular} disabled={loading || legs.length === 0}>
+              Calcular
             </button>
-          )}
-        </div>
-        {legs.length === 0 ? (
-          <p className="muted">Sin selecciones. Agrega mercados desde el formulario.</p>
-        ) : (
-          <ul className="cupon-list">
-            {legs.map((leg) => {
-              const p = partidos.find((x) => x.id === leg.partido_id);
-              const mercado = mercados.find((m) => m.categoria === leg.categoria);
-              const sel = mercado?.selecciones.find((s) => s.key === leg.seleccion);
-              return (
-                <li key={leg.key} className="cupon-item">
-                  <div>
-                    <strong>{p ? `${p.local.nombre} vs ${p.visitante.nombre}` : `Partido ${leg.partido_id}`}</strong>
-                    <div className="muted">
-                      {mercado?.label}: {sel?.label ?? leg.seleccion}
-                    </div>
-                  </div>
-                  <button className="danger small" onClick={() => quitarLeg(leg.key)}>
-                    Quitar
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-
-      <div className="card" style={{ marginBottom: "1rem" }}>
-        <div className="grid cols-3" style={{ gap: "0.75rem" }}>
-          <label>
-            Importe {tipo === "sistema" ? "por combinacion" : ""}
-            <input
-              type="number"
-              min="0"
-              step="0.5"
-              value={importe}
-              onChange={(e) => setImporte(e.target.value)}
-            />
-          </label>
-          {tipo === "sistema" && (
-            <label>
-              Sistema (k de n)
+            <button onClick={confirmarBoleto} disabled={loading || legs.length === 0 || !sesionActiva}>
+              Confirmar boleto (UUID)
+            </button>
+            <label style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+              $
               <input
                 type="number"
-                min="2"
-                max={Math.max(2, legs.length)}
-                value={sistemaK}
-                onChange={(e) => setSistemaK(e.target.value)}
+                min="1"
+                step="0.5"
+                value={importe}
+                onChange={(e) => setImporte(e.target.value)}
+                style={{ width: "5rem" }}
               />
             </label>
-          )}
+            {tipo === "sistema" && (
+              <label style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                k
+                <input
+                  type="number"
+                  min="2"
+                  value={sistemaK}
+                  onChange={(e) => setSistemaK(e.target.value)}
+                  style={{ width: "3rem" }}
+                />
+              </label>
+            )}
+          </div>
         </div>
-        <button style={{ marginTop: "0.75rem" }} onClick={calcular} disabled={loading || legs.length === 0}>
-          {loading ? "Calculando..." : "Calcular cupon"}
-        </button>
       </div>
 
-      {error && <div className="alert error">{error}</div>}
+      {legs.length > 0 && (
+        <div className="card">
+          <h3>Cupon actual ({legs.length})</h3>
+          <ul className="cupon-list">
+            {legs.map((leg) => (
+              <li key={leg.key} className="cupon-item">
+                <span>{leg.label}</span>
+                <button
+                  className="danger small"
+                  onClick={() => setLegs((prev) => prev.filter((l) => l.key !== leg.key))}
+                >
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {resultado && (
         <div className="card cupon-resultado">
-          <h3>Resultado</h3>
-          <div className="grid cols-3">
-            <div>
-              <span className="muted">Pronosticos</span>
-              <strong>{resultado.num_pronosticos}</strong>
-            </div>
-            <div>
-              <span className="muted">Valor total</span>
-              <strong>{resultado.valor_total.toFixed(2)}</strong>
-            </div>
-            <div>
-              <span className="muted">Ganancia potencial</span>
-              <strong>{resultado.ganancia_potencial.toFixed(2)}</strong>
-            </div>
-          </div>
-          {resultado.cuota_combinada != null && (
-            <p>
-              Cuota combinada: <strong>{resultado.cuota_combinada}</strong>
-            </p>
-          )}
+          <strong>Ganancia potencial: ${resultado.ganancia_potencial.toFixed(2)}</strong>
           {resultado.advertencias.map((a) => (
-            <div key={a} className="alert warn">
+            <div key={a} className="alert warn" style={{ marginTop: "0.5rem" }}>
               {a}
             </div>
           ))}
-          {resultado.sub_combinaciones.length > 0 && (
-            <div style={{ marginTop: "1rem" }}>
-              <h4>Sub-combinaciones</h4>
-              {resultado.sub_combinaciones.map((sub, i) => (
-                <div key={i} className="muted" style={{ marginBottom: "0.5rem" }}>
-                  #{i + 1} cuota {sub.cuota} — ganancia {sub.ganancia_potencial.toFixed(2)}
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       )}
+
+      {error && <div className="alert error">{error}</div>}
     </div>
   );
 }

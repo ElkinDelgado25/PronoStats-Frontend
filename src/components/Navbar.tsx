@@ -18,9 +18,13 @@ export default function Navbar() {
       <nav>
         <NavLink to="/home">Inicio</NavLink>
         <NavLink to="/matches">Partidos</NavLink>
+        <NavLink to="/compare">Comparar</NavLink>
         <NavLink to="/cupon">Cupon</NavLink>
+        <NavLink to="/consulta-boleto">Consulta</NavLink>
+        <NavLink to="/cartera">Cartera</NavLink>
         <NavLink to="/dashboard">Rendimiento</NavLink>
         <NavLink to="/favorites">Favoritos</NavLink>
+        <NavLink to="/history">Historial</NavLink>
         <NavLink to="/datos-mock">Datos mock</NavLink>
         {isAdmin && <NavLink to="/admin">Administracion</NavLink>}
       </nav>

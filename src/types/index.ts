@@ -26,6 +26,7 @@ export interface Liga {
   nombre: string;
   pais: string;
   temporada: string;
+  escudo_url?: string | null;
 }
 
 export interface Equipo {
@@ -104,6 +105,29 @@ export interface EquipoStats {
   goles_contra: number;
   promedio_goles_favor: number;
   promedio_goles_contra: number;
+  forma_reciente: number;
+}
+
+export interface ComparacionResumen {
+  mejor_forma: string;
+  mejor_ataque: string;
+  mejor_defensa: string;
+  ventaja_general: string;
+}
+
+export interface EnfrentamientosComparacion {
+  total_partidos: number;
+  victorias_equipo_a: number;
+  empates: number;
+  victorias_equipo_b: number;
+  historial: Partido[];
+}
+
+export interface EquipoComparacion {
+  equipo_a: EquipoStats;
+  equipo_b: EquipoStats;
+  enfrentamientos_directos: EnfrentamientosComparacion;
+  resumen: ComparacionResumen;
 }
 
 export interface PuntoTendencia {
@@ -133,6 +157,16 @@ export interface UsageStats {
 export interface Favorito {
   id: number;
   equipo: Equipo;
+}
+
+export interface HistorialAnalisis {
+  id: number;
+  partido_id: number;
+  categoria: CategoriaApuesta;
+  pronostico: string;
+  confianza: number;
+  actualizado_en: string;
+  partido: Partido | null;
 }
 
 export interface EnfrentamientoH2H {
@@ -185,4 +219,40 @@ export interface MercadoCombinada {
   categoria: string;
   label: string;
   selecciones: { key: string; label: string }[];
+}
+
+export type EstadoBoleto = "pendiente" | "ganado" | "perdido" | "parcial" | "cancelado";
+
+export interface Boleto {
+  uuid: string;
+  tipo: TipoCombinada;
+  estado: EstadoBoleto;
+  importe: number;
+  valor_total: number;
+  cuota_combinada: number | null;
+  ganancia_potencial: number;
+  ganancia_real: number | null;
+  num_pronosticos: number;
+  selecciones: SeleccionCombinadaOut[];
+  advertencias: string[] | null;
+  detalle_liquidacion: Record<string, unknown> | null;
+  creado_en: string;
+  liquidado_en: string | null;
+  mensaje_estado?: string;
+}
+
+export interface MovimientoCartera {
+  id: number;
+  tipo: string;
+  monto: number;
+  saldo_despues: number;
+  descripcion: string;
+  metodo_pago: string | null;
+  boleto_uuid: string | null;
+  creado_en: string;
+}
+
+export interface Cartera {
+  saldo: number;
+  movimientos: MovimientoCartera[];
 }

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import MatchCard from "../components/MatchCard";
 import { catalogApi } from "../api/endpoints";
 import { extractError } from "../api/client";
+import { emojiBandera } from "../utils/leagueFlags";
 import type { Liga, Partido } from "../types";
 
 export default function Matches() {
@@ -44,7 +45,7 @@ export default function Matches() {
               <option value="">Todas</option>
               {ligas.map((l) => (
                 <option key={l.id} value={l.id}>
-                  {l.nombre}
+                  {emojiBandera(l.pais)} {l.nombre}
                 </option>
               ))}
             </select>
