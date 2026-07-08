@@ -1,24 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
+import PronosticoSlip, { codigoPronostico } from "../components/PronosticoSlip";
 import { boletosApi } from "../api/endpoints";
 import { extractError } from "../api/client";
-import type { Boleto, EstadoBoleto } from "../types";
-
-const ESTADO_LABEL: Record<EstadoBoleto, string> = {
-  pendiente: "En juego",
-  ganado: "Ganado",
-  perdido: "Perdido",
-  parcial: "Parcial",
-  cancelado: "Cancelado",
-};
-
-const ESTADO_CLASS: Record<EstadoBoleto, string> = {
-  pendiente: "programado",
-  ganado: "finalizado",
-  perdido: "cancelado",
-  parcial: "programado",
-  cancelado: "cancelado",
-};
+import type { Boleto } from "../types";
 
 export default function ConsultaBoleto() {
   const [params] = useSearchParams();
@@ -38,7 +23,7 @@ export default function ConsultaBoleto() {
   async function consultar(id?: string) {
     const ticket = (id ?? uuid).trim();
     if (!ticket) {
-      setError("Ingresa el UUID del boleto");
+      setError("Ingresa el UUID o codigo PRN-XXXXXXXX");
       return;
     }
     setLoading(true);
@@ -48,7 +33,7 @@ export default function ConsultaBoleto() {
       const res = await boletosApi.consult(ticket);
       setBoleto(res);
     } catch (err) {
-      setError(extractError(err, "Boleto no encontrado"));
+      setError(extractError(err, "Pronostico no encontrado"));
     } finally {
       setLoading(false);
     }
@@ -59,15 +44,16 @@ export default function ConsultaBoleto() {
       <p>
         <Link to="/cupon">&larr; Volver al cupon</Link>
       </p>
-      <h1>Consulta de boleto</h1>
+      <h1>Consulta tu pronostico</h1>
       <p className="muted">
-        Ingresa el UUID que recibiste al confirmar tu combinada para ver si ganaste o perdiste.
+        Pega el UUID o busca por codigo PRN. Veras el cupon completo con cada seleccion y si
+        ganaste o perdiste.
       </p>
 
       <div className="card" style={{ marginTop: "1rem" }}>
         <div className="row" style={{ gap: "0.5rem" }}>
           <input
-            placeholder="UUID del boleto, ej. 550e8400-e29b-41d4-a716-446655440000"
+            placeholder="UUID o codigo PRN-XXXXXXXX"
             value={uuid}
             onChange={(e) => setUuid(e.target.value)}
             style={{ flex: 1 }}
@@ -81,57 +67,15 @@ export default function ConsultaBoleto() {
       {error && <div className="alert error">{error}</div>}
 
       {boleto && (
-        <div className="card" style={{ marginTop: "1rem" }}>
-          <div className="row spread">
-            <h2 style={{ margin: 0 }}>Resultado</h2>
-            <span className={`badge ${ESTADO_CLASS[boleto.estado]}`}>
-              {ESTADO_LABEL[boleto.estado]}
-            </span>
+        <div className="pronostico-page-layout" style={{ marginTop: "1.5rem" }}>
+          <PronosticoSlip boleto={boleto} />
+          <div className="card">
+            <h3>Enlace directo</h3>
+            <p className="muted">
+              Codigo: <strong>{codigoPronostico(boleto.uuid)}</strong>
+            </p>
+            <Link to={`/pronostico/${boleto.uuid}`}>Ver pagina del pronostico</Link>
           </div>
-          <p className="muted">
-            <code>{boleto.uuid}</code>
-          </p>
-          {boleto.mensaje_estado && <p>{boleto.mensaje_estado}</p>}
-
-          <div className="grid cols-3" style={{ marginTop: "1rem" }}>
-            <div>
-              <span className="muted">Tipo</span>
-              <strong>{boleto.tipo}</strong>
-            </div>
-            <div>
-              <span className="muted">Apostado</span>
-              <strong>${boleto.valor_total.toFixed(2)}</strong>
-            </div>
-            <div>
-              <span className="muted">Ganancia</span>
-              <strong>
-                {boleto.ganancia_real != null
-                  ? `$${boleto.ganancia_real.toFixed(2)}`
-                  : `pot. $${boleto.ganancia_potencial.toFixed(2)}`}
-              </strong>
-            </div>
-          </div>
-
-          <h3 style={{ marginTop: "1rem" }}>Selecciones</h3>
-          <ul className="cupon-list">
-            {boleto.selecciones.map((s, i) => {
-              const leg = boleto.detalle_liquidacion?.legs as
-                | { resultado?: string }[]
-                | undefined;
-              const res = leg?.[i]?.resultado;
-              return (
-                <li key={i} className="cupon-item">
-                  <div>
-                    <strong>{s.partido}</strong>
-                    <div className="muted">
-                      {s.categoria_label}: {s.seleccion_label} @ {s.cuota}
-                    </div>
-                  </div>
-                  {res && <span className={`badge ${res === "ganado" ? "finalizado" : res === "perdido" ? "cancelado" : "programado"}`}>{res}</span>}
-                </li>
-              );
-            })}
-          </ul>
         </div>
       )}
     </div>

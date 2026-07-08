@@ -1003,3 +1003,223 @@ th {
   align-items: center;
   flex-wrap: wrap;
 }
+
+/* Comprobante pronostico (cupon visual) */
+.pronostico-page-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 380px) 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 768px) {
+  .pronostico-page-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.pronostico-slip {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+}
+
+.pronostico-slip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.75rem 1rem;
+  background: linear-gradient(90deg, #eab308, #ca8a04);
+  color: #111;
+  font-weight: 800;
+}
+
+.pronostico-slip-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  letter-spacing: 0.06em;
+}
+
+.pronostico-slip-count {
+  background: #111;
+  color: #eab308;
+  border-radius: 999px;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+}
+
+.pronostico-slip-estado {
+  font-size: 0.75rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.2);
+}
+
+.pronostico-slip-estado.ganado {
+  background: rgba(34, 197, 94, 0.35);
+}
+
+.pronostico-slip-estado.perdido {
+  background: rgba(239, 68, 68, 0.35);
+}
+
+.pronostico-slip-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-elev-2);
+}
+
+.pronostico-slip-tabs span {
+  flex: 1;
+  text-align: center;
+  padding: 0.55rem 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-dim);
+}
+
+.pronostico-slip-tabs span.active {
+  color: #eab308;
+  box-shadow: inset 0 -2px 0 #eab308;
+}
+
+.pronostico-slip-body {
+  padding: 0.65rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-height: 420px;
+  overflow-y: auto;
+}
+
+.pronostico-pick {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 0.65rem 0.75rem;
+}
+
+.pronostico-pick.ganado {
+  border-color: rgba(34, 197, 94, 0.5);
+}
+
+.pronostico-pick.perdido {
+  border-color: rgba(239, 68, 68, 0.5);
+  opacity: 0.85;
+}
+
+.pronostico-pick-top {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+}
+
+.pronostico-pick-icon {
+  font-size: 1.1rem;
+}
+
+.pronostico-pick-match {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  font-size: 0.85rem;
+}
+
+.pronostico-pick-status {
+  font-weight: 800;
+  font-size: 0.9rem;
+}
+
+.pronostico-pick-status.ganado {
+  color: var(--primary);
+}
+
+.pronostico-pick-status.perdido {
+  color: var(--danger, #ef4444);
+}
+
+.pronostico-pick-market {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 0.35rem 0.75rem;
+  align-items: center;
+  margin-top: 0.45rem;
+  padding-top: 0.45rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.82rem;
+}
+
+.pronostico-pick-selection {
+  font-weight: 700;
+}
+
+.pronostico-pick-odds {
+  font-weight: 800;
+  color: #eab308;
+  font-size: 0.95rem;
+}
+
+.pronostico-slip-footer {
+  padding: 0.85rem 1rem 1rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-elev-2);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.pronostico-slip-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.88rem;
+}
+
+.pronostico-slip-row.highlight {
+  padding-top: 0.35rem;
+  border-top: 1px dashed var(--border);
+}
+
+.pronostico-ganancia {
+  color: var(--primary);
+  font-size: 1.05rem;
+}
+
+.pronostico-slip-codigo {
+  margin-top: 0.35rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  background: rgba(234, 179, 8, 0.12);
+  border: 1px solid rgba(234, 179, 8, 0.35);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pronostico-slip-uuid {
+  font-size: 0.72rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  word-break: break-all;
+}
+
+.pronostico-slip-msg {
+  margin: 0.35rem 0 0;
+  font-size: 0.82rem;
+  color: var(--text-dim);
+}
+
+.pronostico-page-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}

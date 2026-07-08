@@ -17,6 +17,7 @@ const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
 const MockData = lazy(() => import("./pages/MockData"));
 const Cupon = lazy(() => import("./pages/Cupon"));
+const PronosticoPage = lazy(() => import("./pages/PronosticoPage"));
 const ConsultaBoleto = lazy(() => import("./pages/ConsultaBoleto"));
 const CarteraPage = lazy(() => import("./pages/Cartera"));
 
@@ -92,6 +93,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <Dashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/pronostico/:uuid"
+            element={
+              <ProtectedRoute>
+                <PronosticoPage />
               </ProtectedRoute>
             }
           />

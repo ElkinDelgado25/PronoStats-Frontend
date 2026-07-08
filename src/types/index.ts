@@ -224,6 +224,7 @@ export interface MercadoCombinada {
 export type EstadoBoleto = "pendiente" | "ganado" | "perdido" | "parcial" | "cancelado";
 
 export interface Boleto {
+  codigo_pronostico?: string;
   uuid: string;
   tipo: TipoCombinada;
   estado: EstadoBoleto;

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import PronosticoSlip, { codigoPronostico } from "../components/PronosticoSlip";
 import { boletosApi, catalogApi, combinadasApi, walletApi } from "../api/endpoints";
 import { extractError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
@@ -44,6 +45,7 @@ export default function Cupon() {
       text: "Hola. Arma tu combinada: elige partido, mercado y seleccion. Te voy mostrando cada pick en el chat.",
     },
   ]);
+  const [lastBoleto, setLastBoleto] = useState<Boleto | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const chatEndRef = useRef<HTMLDivElement>(null);
@@ -152,9 +154,11 @@ export default function Cupon() {
         importe_por_combinacion: Number(importe) || 0,
         sistema_k: tipo === "sistema" ? Number(sistemaK) || 2 : undefined,
       });
+      setLastBoleto(boleto);
+      const codigo = boleto.codigo_pronostico ?? codigoPronostico(boleto.uuid);
       pushMsg({
         role: "ticket",
-        text: `Boleto emitido. Guarda este codigo para consultar si ganaste o perdiste.`,
+        text: `Pronostico ${codigo} generado. Revisa tu cupon abajo con todo lo que elegiste.`,
         uuid: boleto.uuid,
       });
       setLegs([]);
@@ -174,7 +178,7 @@ export default function Cupon() {
         <div>
           <h1 style={{ margin: 0 }}>Cupon combinadas</h1>
           <p className="muted" style={{ marginTop: "0.35rem" }}>
-            Arma tu apuesta como un chat. Al confirmar recibes un UUID de boleto.
+            Arma tu apuesta como un chat. Al confirmar se genera tu pronostico con codigo PRN.
           </p>
         </div>
         <div className="cupon-actions-top">
@@ -219,6 +223,7 @@ export default function Cupon() {
               {m.uuid && (
                 <div className="chat-uuid">
                   <code>{m.uuid}</code>
+                  <Link to={`/pronostico/${m.uuid}`}>Ver pronostico completo</Link>
                   <Link to={`/consulta-boleto?uuid=${m.uuid}`}>Consultar estado</Link>
                 </div>
               )}
@@ -313,6 +318,19 @@ export default function Cupon() {
               {a}
             </div>
           ))}
+        </div>
+      )}
+
+      {lastBoleto && (
+        <div className="pronostico-page-layout" style={{ marginTop: "1.5rem" }}>
+          <PronosticoSlip boleto={lastBoleto} />
+          <div className="card">
+            <h3>Pronostico emitido</h3>
+            <p>
+              Codigo: <strong>{lastBoleto.codigo_pronostico ?? codigoPronostico(lastBoleto.uuid)}</strong>
+            </p>
+            <Link to={`/pronostico/${lastBoleto.uuid}`}>Abrir pagina del pronostico</Link>
+          </div>
         </div>
       )}
 
