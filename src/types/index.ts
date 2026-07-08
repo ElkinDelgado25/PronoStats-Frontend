@@ -193,6 +193,10 @@ export interface SeleccionCombinadaOut {
   seleccion_label: string;
   probabilidad: number;
   cuota: number;
+  liga_pais?: string;
+  escudo_url?: string | null;
+  local_escudo_url?: string | null;
+  visitante_escudo_url?: string | null;
 }
 
 export interface SubCombinadaOut {

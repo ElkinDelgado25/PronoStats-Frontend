@@ -1,4 +1,5 @@
 import type { Boleto, EstadoBoleto, SeleccionCombinadaOut, TipoCombinada } from "../types";
+import LeagueFlag from "./LeagueFlag";
 
 const TIPO_LABEL: Record<TipoCombinada, string> = {
   individual: "Individual",
@@ -28,6 +29,20 @@ function resultadoLeg(
   return boleto.estado === "pendiente" ? "pendiente" : null;
 }
 
+function TeamEscudo({ url, alt }: { url?: string | null; alt: string }) {
+  if (!url) return null;
+  return (
+    <img
+      src={url}
+      alt={alt}
+      width={16}
+      height={16}
+      className="pronostico-pick-team-escudo"
+      loading="lazy"
+    />
+  );
+}
+
 function PickCard({
   sel,
   importe,
@@ -42,10 +57,19 @@ function PickCard({
   return (
     <div className={`pronostico-pick ${resultado ?? ""}`}>
       <div className="pronostico-pick-top">
-        <span className="pronostico-pick-icon">⚽</span>
+        <div className="pronostico-pick-flags">
+          <span className="pronostico-pick-icon" aria-hidden>
+            ⚽
+          </span>
+          {sel.liga_pais && (
+            <LeagueFlag pais={sel.liga_pais} escudoUrl={sel.escudo_url} size={16} />
+          )}
+        </div>
         <div className="pronostico-pick-match">
-          <strong>
+          <strong className="pronostico-pick-teams">
+            <TeamEscudo url={sel.local_escudo_url} alt={local?.trim() ?? "Local"} />
             {local?.trim()} — {visitante?.trim()}
+            <TeamEscudo url={sel.visitante_escudo_url} alt={visitante?.trim() ?? "Visitante"} />
           </strong>
           <span className="muted">{sel.fecha}</span>
         </div>
