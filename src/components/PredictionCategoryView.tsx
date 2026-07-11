@@ -1,6 +1,7 @@
 import ProbabilityBar from "./ProbabilityBar";
+import { ProbabilityChart } from "./StatsCharts";
 import type { Partido, Prediccion, PrediccionCategoria } from "../types";
-import { etiquetaPronostico, etiquetaProb } from "../utils/predictions";
+import { etiquetaPronostico, etiquetaProb, explicacionCalculo } from "../utils/predictions";
 
 function FactoresTable({ factores }: { factores: Record<string, unknown>[] }) {
   if (factores.length === 0) return null;
@@ -62,6 +63,17 @@ export default function PredictionCategoryView({
 }: Props) {
   const es1x2 = cat.categoria === "match_result" && prediccion1x2;
 
+  const probabilityItems = es1x2
+    ? [
+        { label: partido.local.nombre, value: prediccion1x2.prob_local },
+        { label: "Empate", value: prediccion1x2.prob_empate },
+        { label: partido.visitante.nombre, value: prediccion1x2.prob_visitante },
+      ]
+    : Object.entries(cat.probabilidades).map(([clave, prob]) => ({
+        label: etiquetaProb(clave, partido),
+        value: prob,
+      }));
+
   return (
     <>
       {es1x2 ? (
@@ -114,6 +126,18 @@ export default function PredictionCategoryView({
           </table>
         </>
       )}
+
+      {probabilityItems.length > 0 && (
+        <>
+          <h3 className="section-title">Grafico de probabilidades (HU-10)</h3>
+          <ProbabilityChart items={probabilityItems} />
+        </>
+      )}
+
+      <h3 className="section-title">Explicacion del calculo (HU-08)</h3>
+      <p className="muted" style={{ lineHeight: 1.6 }}>
+        {explicacionCalculo(cat, partido, prediccion1x2)}
+      </p>
 
       {showFactores && cat.factores.length > 0 && (
         <>

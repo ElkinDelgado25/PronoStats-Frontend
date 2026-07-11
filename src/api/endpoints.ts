@@ -33,8 +33,17 @@ export const authApi = {
   logout: () => api.post<{ mensaje: string }>("/auth/logout").then((r) => r.data),
   forgotPassword: (email: string) =>
     api
-      .post<{ mensaje: string }>("/auth/forgot-password", { email })
+      .post<{ mensaje: string; codigo_verificacion?: string | null }>(
+        "/auth/forgot-password",
+        { email },
+      )
       .then((r) => r.data),
+  verifyResetCode: (data: { email: string; codigo: string }) =>
+    api
+      .post<{ valido: boolean; mensaje: string }>("/auth/verify-reset-code", data)
+      .then((r) => r.data),
+  resetPassword: (data: { email: string; codigo: string; password: string }) =>
+    api.post<{ mensaje: string }>("/auth/reset-password", data).then((r) => r.data),
   me: () => api.get<Usuario>("/auth/me").then((r) => r.data),
 };
 
@@ -111,6 +120,27 @@ export const walletApi = {
   balance: () => api.get<Cartera>("/wallet").then((r) => r.data),
   deposit: (monto: number, metodo: "mock" | "stripe" = "mock") =>
     api.post<MovimientoCartera>("/wallet/depositos", { monto, metodo }).then((r) => r.data),
+  createStripeCheckout: (monto: number) =>
+    api
+      .post<{ url: string; session_id: string }>("/wallet/stripe/checkout-session", { monto })
+      .then((r) => r.data),
+  confirmStripeSession: (session_id: string) =>
+    api
+      .post<{ monto: number; saldo_despues: number; ya_acreditado: boolean; mensaje: string }>(
+        "/wallet/stripe/confirm-session",
+        { session_id },
+      )
+      .then((r) => r.data),
+  stripeStatus: () =>
+    api
+      .get<{
+        configurado: boolean;
+        webhook_configurado: boolean;
+        confirm_fallback: boolean;
+        moneda: string;
+        deposito_minimo: number;
+      }>("/wallet/stripe/status")
+      .then((r) => r.data),
 };
 
 export const boletosApi = {

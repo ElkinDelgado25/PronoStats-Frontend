@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { UsageStatsChart } from "../components/StatsCharts";
 import { adminApi, catalogApi } from "../api/endpoints";
 import { extractError } from "../api/client";
 import type { Equipo, Liga, Partido, UsageStats } from "../types";
@@ -47,13 +48,19 @@ function ResumenTab() {
     { label: "Predicciones", value: stats.total_predicciones },
   ];
   return (
-    <div className="grid cols-3">
-      {tiles.map((t) => (
-        <div key={t.label} className="card stat-tile">
-          <div className="value">{t.value}</div>
-          <div className="label">{t.label}</div>
-        </div>
-      ))}
+    <div>
+      <div className="grid cols-3">
+        {tiles.map((t) => (
+          <div key={t.label} className="card stat-tile">
+            <div className="value">{t.value}</div>
+            <div className="label">{t.label}</div>
+          </div>
+        ))}
+      </div>
+      <div className="card" style={{ marginTop: "1rem" }}>
+        <h2>Resumen de uso (HU-17)</h2>
+        <UsageStatsChart items={tiles.map((t) => ({ label: t.label, value: t.value }))} />
+      </div>
     </div>
   );
 }
@@ -63,6 +70,10 @@ function LigasTab() {
   const [nombre, setNombre] = useState("");
   const [pais, setPais] = useState("");
   const [temporada, setTemporada] = useState("");
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editNombre, setEditNombre] = useState("");
+  const [editPais, setEditPais] = useState("");
+  const [editTemporada, setEditTemporada] = useState("");
   const [error, setError] = useState("");
 
   function cargar() {
@@ -83,9 +94,38 @@ function LigasTab() {
     }
   }
 
+  function iniciarEdicion(liga: Liga) {
+    setEditId(liga.id);
+    setEditNombre(liga.nombre);
+    setEditPais(liga.pais);
+    setEditTemporada(liga.temporada);
+  }
+
+  async function guardarEdicion() {
+    if (editId === null) return;
+    setError("");
+    try {
+      await adminApi.updateLeague(editId, {
+        nombre: editNombre,
+        pais: editPais,
+        temporada: editTemporada,
+      });
+      setEditId(null);
+      cargar();
+    } catch (err) {
+      setError(extractError(err));
+    }
+  }
+
   async function eliminar(id: number) {
-    await adminApi.deleteLeague(id);
-    cargar();
+    if (!window.confirm("¿Eliminar esta liga? Esta acción no se puede deshacer.")) return;
+    setError("");
+    try {
+      await adminApi.deleteLeague(id);
+      cargar();
+    } catch (err) {
+      setError(extractError(err));
+    }
   }
 
   return (
@@ -119,14 +159,45 @@ function LigasTab() {
           <tbody>
             {ligas.map((l) => (
               <tr key={l.id}>
-                <td>{l.nombre}</td>
-                <td>{l.pais}</td>
-                <td>{l.temporada}</td>
-                <td>
-                  <button className="danger small" onClick={() => eliminar(l.id)}>
-                    Eliminar
-                  </button>
-                </td>
+                {editId === l.id ? (
+                  <>
+                    <td>
+                      <input value={editNombre} onChange={(e) => setEditNombre(e.target.value)} />
+                    </td>
+                    <td>
+                      <input value={editPais} onChange={(e) => setEditPais(e.target.value)} />
+                    </td>
+                    <td>
+                      <input value={editTemporada} onChange={(e) => setEditTemporada(e.target.value)} />
+                    </td>
+                    <td>
+                      <div className="row">
+                        <button className="small" onClick={guardarEdicion}>
+                          Guardar
+                        </button>
+                        <button className="secondary small" onClick={() => setEditId(null)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>{l.nombre}</td>
+                    <td>{l.pais}</td>
+                    <td>{l.temporada}</td>
+                    <td>
+                      <div className="row">
+                        <button className="secondary small" onClick={() => iniciarEdicion(l)}>
+                          Editar
+                        </button>
+                        <button className="danger small" onClick={() => eliminar(l.id)}>
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
@@ -141,6 +212,11 @@ function EquiposTab() {
   const [equipos, setEquipos] = useState<Equipo[]>([]);
   const [nombre, setNombre] = useState("");
   const [ligaId, setLigaId] = useState("");
+  const [escudoUrl, setEscudoUrl] = useState("");
+  const [editId, setEditId] = useState<number | null>(null);
+  const [editNombre, setEditNombre] = useState("");
+  const [editLigaId, setEditLigaId] = useState("");
+  const [editEscudoUrl, setEditEscudoUrl] = useState("");
   const [error, setError] = useState("");
 
   function cargar() {
@@ -154,8 +230,36 @@ function EquiposTab() {
   async function crear() {
     setError("");
     try {
-      await adminApi.createTeam({ nombre, liga_id: Number(ligaId) });
+      await adminApi.createTeam({
+        nombre,
+        liga_id: Number(ligaId),
+        escudo_url: escudoUrl || undefined,
+      });
       setNombre("");
+      setEscudoUrl("");
+      cargar();
+    } catch (err) {
+      setError(extractError(err));
+    }
+  }
+
+  function iniciarEdicion(equipo: Equipo) {
+    setEditId(equipo.id);
+    setEditNombre(equipo.nombre);
+    setEditLigaId(String(equipo.liga_id));
+    setEditEscudoUrl(equipo.escudo_url ?? "");
+  }
+
+  async function guardarEdicion() {
+    if (editId === null) return;
+    setError("");
+    try {
+      await adminApi.updateTeam(editId, {
+        nombre: editNombre,
+        liga_id: Number(editLigaId),
+        escudo_url: editEscudoUrl || null,
+      });
+      setEditId(null);
       cargar();
     } catch (err) {
       setError(extractError(err));
@@ -163,8 +267,14 @@ function EquiposTab() {
   }
 
   async function eliminar(id: number) {
-    await adminApi.deleteTeam(id);
-    cargar();
+    if (!window.confirm("¿Eliminar este equipo? Esta acción no se puede deshacer.")) return;
+    setError("");
+    try {
+      await adminApi.deleteTeam(id);
+      cargar();
+    } catch (err) {
+      setError(extractError(err));
+    }
   }
 
   const nombreLiga = (id: number) => ligas.find((l) => l.id === id)?.nombre ?? id;
@@ -184,6 +294,11 @@ function EquiposTab() {
               </option>
             ))}
           </select>
+          <input
+            placeholder="URL escudo (opcional)"
+            value={escudoUrl}
+            onChange={(e) => setEscudoUrl(e.target.value)}
+          />
           <button onClick={crear} disabled={!nombre || !ligaId}>
             Crear
           </button>
@@ -195,19 +310,62 @@ function EquiposTab() {
             <tr>
               <th>Nombre</th>
               <th>Liga</th>
+              <th>Escudo</th>
               <th></th>
             </tr>
           </thead>
           <tbody>
             {equipos.map((eq) => (
               <tr key={eq.id}>
-                <td>{eq.nombre}</td>
-                <td>{nombreLiga(eq.liga_id)}</td>
-                <td>
-                  <button className="danger small" onClick={() => eliminar(eq.id)}>
-                    Eliminar
-                  </button>
-                </td>
+                {editId === eq.id ? (
+                  <>
+                    <td>
+                      <input value={editNombre} onChange={(e) => setEditNombre(e.target.value)} />
+                    </td>
+                    <td>
+                      <select value={editLigaId} onChange={(e) => setEditLigaId(e.target.value)}>
+                        {ligas.map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {l.nombre}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        value={editEscudoUrl}
+                        onChange={(e) => setEditEscudoUrl(e.target.value)}
+                        placeholder="URL escudo"
+                      />
+                    </td>
+                    <td>
+                      <div className="row">
+                        <button className="small" onClick={guardarEdicion}>
+                          Guardar
+                        </button>
+                        <button className="secondary small" onClick={() => setEditId(null)}>
+                          Cancelar
+                        </button>
+                      </div>
+                    </td>
+                  </>
+                ) : (
+                  <>
+                    <td>{eq.nombre}</td>
+                    <td>{nombreLiga(eq.liga_id)}</td>
+                    <td className="muted">{eq.escudo_url ? "Si" : "-"}</td>
+                    <td>
+                      <div className="row">
+                        <button className="secondary small" onClick={() => iniciarEdicion(eq)}>
+                          Editar
+                        </button>
+                        <button className="danger small" onClick={() => eliminar(eq.id)}>
+                          Eliminar
+                        </button>
+                      </div>
+                    </td>
+                  </>
+                )}
               </tr>
             ))}
           </tbody>
@@ -225,6 +383,13 @@ function PartidosTab() {
   const [localId, setLocalId] = useState("");
   const [visitanteId, setVisitanteId] = useState("");
   const [fecha, setFecha] = useState("");
+  const [resultEdit, setResultEdit] = useState<{
+    id: number;
+    local: string;
+    visitante: string;
+    golesLocal: string;
+    golesVisitante: string;
+  } | null>(null);
   const [error, setError] = useState("");
 
   function cargar() {
@@ -258,16 +423,25 @@ function PartidosTab() {
     }
   }
 
-  async function cargarResultado(p: Partido) {
-    const gl = window.prompt(`Goles de ${p.local.nombre}`);
-    if (gl === null) return;
-    const gv = window.prompt(`Goles de ${p.visitante.nombre}`);
-    if (gv === null) return;
+  function abrirResultado(p: Partido) {
+    setResultEdit({
+      id: p.id,
+      local: p.local.nombre,
+      visitante: p.visitante.nombre,
+      golesLocal: p.resultado ? String(p.resultado.goles_local) : "",
+      golesVisitante: p.resultado ? String(p.resultado.goles_visitante) : "",
+    });
+  }
+
+  async function guardarResultado() {
+    if (!resultEdit) return;
+    setError("");
     try {
-      await adminApi.setResult(p.id, {
-        goles_local: Number(gl),
-        goles_visitante: Number(gv),
+      await adminApi.setResult(resultEdit.id, {
+        goles_local: Number(resultEdit.golesLocal),
+        goles_visitante: Number(resultEdit.golesVisitante),
       });
+      setResultEdit(null);
       cargar();
     } catch (err) {
       setError(extractError(err));
@@ -275,8 +449,14 @@ function PartidosTab() {
   }
 
   async function eliminar(id: number) {
-    await adminApi.deleteMatch(id);
-    cargar();
+    if (!window.confirm("¿Eliminar este partido? Esta acción no se puede deshacer.")) return;
+    setError("");
+    try {
+      await adminApi.deleteMatch(id);
+      cargar();
+    } catch (err) {
+      setError(extractError(err));
+    }
   }
 
   return (
@@ -318,6 +498,49 @@ function PartidosTab() {
           </button>
         </div>
       </div>
+
+      {resultEdit && (
+        <div className="card" style={{ marginTop: "1rem" }}>
+          <h3>Registrar resultado</h3>
+          <p className="muted">
+            {resultEdit.local} vs {resultEdit.visitante}
+          </p>
+          <div className="row">
+            <label>
+              Goles {resultEdit.local}
+              <input
+                type="number"
+                min={0}
+                value={resultEdit.golesLocal}
+                onChange={(e) =>
+                  setResultEdit({ ...resultEdit, golesLocal: e.target.value })
+                }
+              />
+            </label>
+            <label>
+              Goles {resultEdit.visitante}
+              <input
+                type="number"
+                min={0}
+                value={resultEdit.golesVisitante}
+                onChange={(e) =>
+                  setResultEdit({ ...resultEdit, golesVisitante: e.target.value })
+                }
+              />
+            </label>
+            <button
+              onClick={guardarResultado}
+              disabled={resultEdit.golesLocal === "" || resultEdit.golesVisitante === ""}
+            >
+              Guardar resultado
+            </button>
+            <button className="secondary" onClick={() => setResultEdit(null)}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="card" style={{ marginTop: "1rem" }}>
         <table>
           <thead>
@@ -346,7 +569,7 @@ function PartidosTab() {
                 </td>
                 <td>
                   <div className="row">
-                    <button className="secondary small" onClick={() => cargarResultado(p)}>
+                    <button className="secondary small" onClick={() => abrirResultado(p)}>
                       Resultado
                     </button>
                     <button className="danger small" onClick={() => eliminar(p.id)}>

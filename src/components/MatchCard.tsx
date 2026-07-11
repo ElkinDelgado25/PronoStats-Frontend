@@ -1,4 +1,4 @@
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import type { Partido } from "../types";
 
 function formatFecha(iso: string): string {
@@ -12,11 +12,10 @@ function formatFecha(iso: string): string {
 }
 
 export default function MatchCard({ partido }: { partido: Partido }) {
-  const navigate = useNavigate();
   const { local, visitante, resultado } = partido;
 
   return (
-    <div className="card match-card" onClick={() => navigate(`/matches/${partido.id}`)}>
+    <Link className="card match-card" to={`/matches/${partido.id}`}>
       <div className="match-teams">
         <span>{local.nombre}</span>
         <span className="match-vs">
@@ -28,6 +27,6 @@ export default function MatchCard({ partido }: { partido: Partido }) {
         <span>{formatFecha(partido.fecha)}</span>
         <span className={`badge ${partido.estado}`}>{partido.estado}</span>
       </div>
-    </div>
+    </Link>
   );
 }

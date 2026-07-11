@@ -67,9 +67,14 @@ export default function Favorites() {
             <div key={f.id} className="card">
               <div className="row spread">
                 <strong>{f.equipo.nombre}</strong>
-                <button className="danger small" onClick={() => quitar(f.equipo.id)}>
-                  Quitar
-                </button>
+                <div className="row">
+                  <Link to={`/teams/${f.equipo.id}`} className="secondary small button-link">
+                    Estadisticas
+                  </Link>
+                  <button className="danger small" onClick={() => quitar(f.equipo.id)}>
+                    Quitar
+                  </button>
+                </div>
               </div>
             </div>
           ))}

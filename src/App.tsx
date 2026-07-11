@@ -7,11 +7,13 @@ import { useAuth } from "./context/AuthContext";
 const Login = lazy(() => import("./pages/Login"));
 const Register = lazy(() => import("./pages/Register"));
 const ForgotPassword = lazy(() => import("./pages/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/ResetPassword"));
 const Home = lazy(() => import("./pages/Home"));
 const Matches = lazy(() => import("./pages/Matches"));
 const MatchDetail = lazy(() => import("./pages/MatchDetail"));
 const Favorites = lazy(() => import("./pages/Favorites"));
 const CompareTeams = lazy(() => import("./pages/CompareTeams"));
+const TeamStats = lazy(() => import("./pages/TeamStats"));
 const AnalysisHistory = lazy(() => import("./pages/AnalysisHistory"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
@@ -21,7 +23,7 @@ const PronosticoPage = lazy(() => import("./pages/PronosticoPage"));
 const ConsultaBoleto = lazy(() => import("./pages/ConsultaBoleto"));
 const CarteraPage = lazy(() => import("./pages/Cartera"));
 
-const AUTH_ROUTES = ["/login", "/register", "/forgot-password"];
+const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 export default function App() {
   const { usuario } = useAuth();
@@ -30,15 +32,20 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <a className="skip-link" href="#main-content">
+        Saltar al contenido principal
+      </a>
       {usuario && !isAuthRoute && <Navbar />}
-      <Suspense fallback={<div className="center-note">Cargando...</div>}>
-        <Routes>
+      <main id="main-content" className={isAuthRoute ? "auth-main" : "app-main"}>
+        <Suspense fallback={<div className="center-note" aria-live="polite">Cargando pantalla...</div>}>
+          <Routes>
           <Route path="/login" element={usuario ? <Navigate to="/home" replace /> : <Login />} />
           <Route
             path="/register"
             element={usuario ? <Navigate to="/home" replace /> : <Register />}
           />
           <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
 
           <Route
             path="/home"
@@ -77,6 +84,14 @@ export default function App() {
             element={
               <ProtectedRoute>
                 <CompareTeams />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/teams/:id"
+            element={
+              <ProtectedRoute>
+                <TeamStats />
               </ProtectedRoute>
             }
           />
@@ -146,8 +161,9 @@ export default function App() {
           />
 
           <Route path="*" element={<Navigate to="/home" replace />} />
-        </Routes>
-      </Suspense>
+          </Routes>
+        </Suspense>
+      </main>
     </div>
   );
 }

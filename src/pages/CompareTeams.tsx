@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { TeamComparisonChart } from "../components/StatsCharts";
 import { catalogApi } from "../api/endpoints";
 import { extractError } from "../api/client";
 import type { Equipo, EquipoComparacion, EquipoStats, Liga } from "../types";
@@ -131,6 +132,11 @@ export default function CompareTeams() {
               <div className="value">{comparacion.resumen.mejor_defensa}</div>
               <div className="label">Mejor defensa</div>
             </div>
+          </div>
+
+          <div className="card" style={{ marginTop: "1rem" }}>
+            <h2>Comparacion visual (HU-10)</h2>
+            <TeamComparisonChart equipoA={comparacion.equipo_a} equipoB={comparacion.equipo_b} />
           </div>
 
           <div className="card" style={{ marginTop: "1rem" }}>

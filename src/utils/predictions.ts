@@ -109,3 +109,49 @@ export function prediccion1x2DesdeCategoria(
     })),
   };
 }
+
+export function explicacionCalculo(
+  cat: PrediccionCategoria,
+  partido: Partido,
+  prediccion1x2?: Prediccion | null,
+): string {
+  const pronostico = etiquetaPronostico[cat.pronostico] ?? cat.pronostico;
+  const confianza = Math.round(cat.confianza * 100);
+
+  if (cat.categoria === "match_result" && prediccion1x2) {
+    const factores = prediccion1x2.factores;
+    const resumenEquipos = factores
+      .map(
+        (f) =>
+          `${f.equipo}: forma ${Math.round(f.forma_reciente * 100)}%, ${f.promedio_goles_favor} goles a favor y ${f.promedio_goles_contra} en contra por partido`,
+      )
+      .join("; ");
+    return (
+      `El modelo ${cat.modelo_version} estima probabilidades 1X2 a partir de la forma reciente y el promedio de goles ` +
+      `de ${partido.local.nombre} y ${partido.visitante.nombre}. ${resumenEquipos || "Se combinan estos indicadores con un modelo probabilistico."} ` +
+      `El resultado mas probable es "${pronostico}" con ${confianza}% de confianza.`
+    );
+  }
+
+  if (cat.categoria === "total_goals") {
+    const lambdaLocal = cat.factores.find((f) => f.lambda_local != null)?.lambda_local;
+    const lambdaVisit = cat.factores.find((f) => f.lambda_visitante != null)?.lambda_visitante;
+    return (
+      `Para total de goles, el modelo calcula goles esperados (lambda) por equipo` +
+      `${lambdaLocal != null ? `: local ${lambdaLocal}` : ""}${lambdaVisit != null ? `, visitante ${lambdaVisit}` : ""}. ` +
+      `Con esas tasas estima over/under y selecciona "${pronostico}" (${confianza}% confianza).`
+    );
+  }
+
+  if (cat.categoria === "btts") {
+    return (
+      `El modelo estima la probabilidad de que cada equipo marque al menos un gol y combina ambas tasas ` +
+      `para pronosticar "${pronostico}" con ${confianza}% de confianza.`
+    );
+  }
+
+  return (
+    `El sistema utiliza ${descripcionCategoria[cat.categoria]} Los factores del modelo alimentan el calculo ` +
+    `y el resultado seleccionado es "${pronostico}" (${confianza}% confianza).`
+  );
+}

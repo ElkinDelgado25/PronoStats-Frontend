@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
+import Icon from "../components/Icon";
+import BettingLayout from "../components/BettingLayout";
 import LeagueFlag from "../components/LeagueFlag";
 import { catalogApi } from "../api/endpoints";
-import type { Liga, Partido, Prediccion } from "../types";
+import { useCupon } from "../context/CuponContext";
+import type { CategoriaApuesta, Liga, Partido, Prediccion, PrediccionesPartido } from "../types";
+
+type MercadoVista = "match_result" | "total_goals";
 
 function formatFecha(iso: string): string {
   return new Date(iso).toLocaleString("es", {
@@ -22,11 +27,23 @@ const etiquetaPick: Record<string, string> = {
   visitante: "Gana visitante",
 };
 
+const MERCADO_TABS: { id: MercadoVista; label: string }[] = [
+  { id: "match_result", label: "1X2" },
+  { id: "total_goals", label: "Goles" },
+];
+
+const GOLES_OPCIONES: { key: string; label: string }[] = [
+  { key: "over_2_5", label: "+2.5" },
+  { key: "under_2_5", label: "-2.5" },
+];
+
 export default function Home() {
-  const navigate = useNavigate();
+  const { toggleLeg, isSelected } = useCupon();
   const [ligas, setLigas] = useState<Liga[]>([]);
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [predicciones, setPredicciones] = useState<Record<number, Prediccion>>({});
+  const [predMulti, setPredMulti] = useState<Record<number, PrediccionesPartido>>({});
+  const [mercadoVista, setMercadoVista] = useState<MercadoVista>("match_result");
   const [ligaSel, setLigaSel] = useState<number | null>(null);
   const [busqueda, setBusqueda] = useState("");
   const [loading, setLoading] = useState(true);
@@ -60,6 +77,56 @@ export default function Home() {
       cancelled = true;
     };
   }, [partidos]);
+
+  useEffect(() => {
+    if (mercadoVista !== "total_goals" || partidos.length === 0) return;
+    let cancelled = false;
+    Promise.allSettled(partidos.map((p) => catalogApi.predictions(p.id))).then((res) => {
+      if (cancelled) return;
+      const map: Record<number, PrediccionesPartido> = {};
+      res.forEach((r, i) => {
+        if (r.status === "fulfilled") map[partidos[i].id] = r.value;
+      });
+      setPredMulti(map);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [mercadoVista, partidos]);
+
+  function probGoles(partidoId: number, seleccion: string): number | undefined {
+    const cat = predMulti[partidoId]?.predicciones.find((c) => c.categoria === "total_goals");
+    return cat?.probabilidades[seleccion];
+  }
+
+  function armarLeg(
+    partido: Partido,
+    categoria: CategoriaApuesta,
+    seleccion: string,
+    seleccionLabel: string,
+    prob?: number,
+  ) {
+    return {
+      partido_id: partido.id,
+      categoria,
+      seleccion,
+      label: `${partido.local.nombre} vs ${partido.visitante.nombre} — ${seleccionLabel}`,
+      probabilidad: prob,
+    };
+  }
+
+  function onPick1x2(
+    partido: Partido,
+    clave: "local" | "empate" | "visitante",
+    prob: number | undefined,
+  ) {
+    const labels = { local: "1 Local", empate: "X Empate", visitante: "2 Visitante" };
+    toggleLeg(armarLeg(partido, "match_result", clave, labels[clave], prob));
+  }
+
+  function onPickGoles(partido: Partido, key: string, label: string) {
+    toggleLeg(armarLeg(partido, "total_goals", key, `Goles ${label}`, probGoles(partido.id, key)));
+  }
 
   const partidosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
@@ -96,6 +163,7 @@ export default function Home() {
   const ligaDe = (id: number) => ligas.find((l) => l.id === id);
 
   return (
+    <BettingLayout>
     <div className="home-layout">
       <aside className="home-sidebar">
         <div className="sidebar-group">
@@ -104,7 +172,7 @@ export default function Home() {
             className={`sidebar-item ${ligaSel === null ? "active" : ""}`}
             onClick={() => setLigaSel(null)}
           >
-            <span className="ico">⚽</span>
+            <span className="ico"><Icon name="ticket" size={18} /></span>
             Todos los partidos
             <span className="count">{partidos.length}</span>
           </button>
@@ -126,7 +194,7 @@ export default function Home() {
       </aside>
 
       <main className="home-main">
-        <div>
+        <div style={{ textAlign: "center" }}>
           <h1 style={{ marginBottom: "0.25rem" }}>
             Prono<span style={{ color: "var(--primary)" }}>Stats</span>
           </h1>
@@ -162,8 +230,8 @@ export default function Home() {
           ))}
         </div>
 
-        {error && <div className="alert error">{error}</div>}
-        {loading && <div className="center-note">Cargando partidos...</div>}
+        {error && <div className="alert error" role="alert">{error}</div>}
+        {loading && <div className="center-note" role="status">Cargando partidos...</div>}
 
         {!loading && destacados.length > 0 && (
           <section>
@@ -175,10 +243,10 @@ export default function Home() {
                 const pred = predicciones[p.id];
                 const liga = ligaDe(p.liga_id);
                 return (
-                  <div
+                  <Link
                     key={p.id}
+                    to={`/matches/${p.id}`}
                     className="hero-card"
-                    onClick={() => navigate(`/matches/${p.id}`)}
                   >
                     <div className="hero-league">
                       {liga && (
@@ -196,7 +264,7 @@ export default function Home() {
                       <span>{etiquetaPick[pred.pronostico]}</span>
                       <span className="hero-conf">{pct(pred.confianza)}</span>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
@@ -206,6 +274,26 @@ export default function Home() {
         {!loading && porLiga.length === 0 && !error && (
           <div className="center-note">
             No hay partidos programados para pronosticar.
+          </div>
+        )}
+
+        {!loading && porLiga.length > 0 && (
+          <div className="market-tabs" role="tablist" aria-label="Tipo de mercado">
+            {MERCADO_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={mercadoVista === tab.id}
+                className={mercadoVista === tab.id ? "active" : ""}
+                onClick={() => setMercadoVista(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+            <span className="market-tabs-hint muted">
+              Clic en equipos = ver todos los mercados · Clic en cuota = agregar al cupon
+            </span>
           </div>
         )}
 
@@ -219,41 +307,93 @@ export default function Home() {
                   ({liga.pais})
                 </span>
               </span>
-              <div className="market-cols">
-                <span>1</span>
-                <span>X</span>
-                <span>2</span>
+              <div
+                className={`market-cols market-cols-header ${
+                  mercadoVista === "total_goals" ? "cols-2" : "cols-3"
+                }`}
+              >
+                {mercadoVista === "match_result" ? (
+                  <>
+                    <span>1</span>
+                    <span>X</span>
+                    <span>2</span>
+                  </>
+                ) : (
+                  GOLES_OPCIONES.map((o) => <span key={o.key}>{o.label}</span>)
+                )}
               </div>
             </div>
             {items.map((p) => {
               const pred = predicciones[p.id];
-              const celda = (
+              const celda1x2 = (
                 clave: "local" | "empate" | "visitante",
                 valor: number | undefined
-              ) => (
-                <div
-                  className={`market-cell ${valor === undefined ? "empty" : ""} ${
-                    pred?.pronostico === clave ? "best" : ""
-                  }`}
-                  onClick={() => navigate(`/matches/${p.id}`)}
-                >
-                  <span className="mc-label">
-                    {clave === "local" ? "1" : clave === "empate" ? "X" : "2"}
-                  </span>
-                  <span className="mc-val">{valor === undefined ? "-" : pct(valor)}</span>
-                </div>
-              );
+              ) => {
+                const selected = isSelected(p.id, "match_result", clave);
+                return (
+                  <button
+                    type="button"
+                    className={`market-cell ${valor === undefined ? "empty" : ""} ${
+                      pred?.pronostico === clave ? "best" : ""
+                    } ${selected ? "picked" : ""}`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPick1x2(p, clave, valor);
+                    }}
+                    aria-pressed={selected}
+                    aria-label={`${p.local.nombre} vs ${p.visitante.nombre}: ${
+                      clave === "local" ? "local" : clave === "empate" ? "empate" : "visitante"
+                    }${valor === undefined ? "" : ` ${pct(valor)}`}`}
+                  >
+                    <span className="mc-label">
+                      {clave === "local" ? "1" : clave === "empate" ? "X" : "2"}
+                    </span>
+                    <span className="mc-val">{valor === undefined ? "-" : pct(valor)}</span>
+                  </button>
+                );
+              };
+              const celdaGoles = (key: string, label: string) => {
+                const valor = probGoles(p.id, key);
+                const selected = isSelected(p.id, "total_goals", key);
+                return (
+                  <button
+                    type="button"
+                    className={`market-cell ${valor === undefined ? "empty" : ""} ${
+                      selected ? "picked" : ""
+                    }`}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onPickGoles(p, key, label);
+                    }}
+                    aria-pressed={selected}
+                    aria-label={`Goles ${label} ${p.local.nombre} vs ${p.visitante.nombre}`}
+                  >
+                    <span className="mc-label">{label}</span>
+                    <span className="mc-val">{valor === undefined ? "-" : pct(valor)}</span>
+                  </button>
+                );
+              };
               return (
                 <div key={p.id} className="market-row">
-                  <div className="market-teams" onClick={() => navigate(`/matches/${p.id}`)}>
+                  <Link className="market-teams" to={`/matches/${p.id}`}>
                     <span className="team">{p.local.nombre}</span>
                     <span className="team">{p.visitante.nombre}</span>
                     <span className="when">{formatFecha(p.fecha)}</span>
-                  </div>
-                  <div className="market-cols">
-                    {celda("local", pred?.prob_local)}
-                    {celda("empate", pred?.prob_empate)}
-                    {celda("visitante", pred?.prob_visitante)}
+                  </Link>
+                  <div
+                    className={`market-cols ${
+                      mercadoVista === "total_goals" ? "cols-2" : "cols-3"
+                    }`}
+                  >
+                    {mercadoVista === "match_result" ? (
+                      <>
+                        {celda1x2("local", pred?.prob_local)}
+                        {celda1x2("empate", pred?.prob_empate)}
+                        {celda1x2("visitante", pred?.prob_visitante)}
+                      </>
+                    ) : (
+                      GOLES_OPCIONES.map((o) => celdaGoles(o.key, o.label))
+                    )}
                   </div>
                 </div>
               );
@@ -262,5 +402,6 @@ export default function Home() {
         ))}
       </main>
     </div>
+    </BettingLayout>
   );
 }

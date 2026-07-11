@@ -205,6 +205,7 @@ export interface SubCombinadaOut {
   probabilidad: number;
   importe: number;
   ganancia_potencial: number;
+  beneficio_neto?: number;
 }
 
 export interface CombinadaCalcularOut {
@@ -214,7 +215,10 @@ export interface CombinadaCalcularOut {
   probabilidad_combinada: number | null;
   num_pronosticos: number;
   valor_total: number;
+  /** Retorno bruto (apuesta x cuota) en escenario maximo */
   ganancia_potencial: number;
+  /** Ganancia neta = retorno - total pagado */
+  beneficio_neto?: number;
   sub_combinaciones: SubCombinadaOut[];
   advertencias: string[];
 }
