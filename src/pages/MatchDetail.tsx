@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import BettingLayout from "../components/BettingLayout";
+import AuthRequiredModal from "../components/AuthRequiredModal";
 import MatchMarketsBoard from "../components/MatchMarketsBoard";
 import { H2HChart } from "../components/StatsCharts";
 import { mergeConMocks } from "../data/mockPredictions";
@@ -35,6 +36,7 @@ export default function MatchDetail() {
   const [favoritos, setFavoritos] = useState<number[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [authRequired, setAuthRequired] = useState(false);
 
   useEffect(() => {
     setLoading(true);
@@ -62,7 +64,10 @@ export default function MatchDetail() {
   }, [partidoId, sesionActiva]);
 
   async function toggleFavorito(equipoId: number) {
-    if (!sesionActiva) return;
+    if (!sesionActiva) {
+      setAuthRequired(true);
+      return;
+    }
     try {
       if (favoritos.includes(equipoId)) {
         await favoritesApi.remove(equipoId);
@@ -96,6 +101,7 @@ export default function MatchDetail() {
 
   return (
     <BettingLayout>
+      {authRequired && <AuthRequiredModal onClose={() => setAuthRequired(false)} />}
       <div className="match-betting-page">
         <nav className="match-breadcrumb muted">
           <Link to="/home">Futbol</Link>

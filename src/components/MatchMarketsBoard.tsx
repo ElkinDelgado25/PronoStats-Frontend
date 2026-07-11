@@ -1,4 +1,7 @@
+import { useState } from "react";
 import { useCupon } from "../context/CuponContext";
+import { useAuth } from "../context/AuthContext";
+import AuthRequiredModal from "./AuthRequiredModal";
 import type { CategoriaApuesta, Partido, PrediccionCategoria } from "../types";
 import { etiquetaCategoria, etiquetaProb } from "../utils/predictions";
 import { formatCuota } from "../utils/odds";
@@ -87,6 +90,8 @@ export default function MatchMarketsBoard({
   predicciones: PrediccionCategoria[];
 }) {
   const { toggleLeg, isSelected } = useCupon();
+  const { sesionActiva } = useAuth();
+  const [authRequired, setAuthRequired] = useState(false);
   const rows = buildRows(partido, predicciones);
 
   function pick(
@@ -95,6 +100,10 @@ export default function MatchMarketsBoard({
     seleccionLabel: string,
     prob?: number,
   ) {
+    if (!sesionActiva) {
+      setAuthRequired(true);
+      return;
+    }
     const catLabel = etiquetaCategoria[categoria];
     toggleLeg({
       partido_id: partido.id,
@@ -111,6 +120,7 @@ export default function MatchMarketsBoard({
 
   return (
     <div className="match-markets-board">
+      {authRequired && <AuthRequiredModal onClose={() => setAuthRequired(false)} />}
       {rows.map((row) => (
         <section key={row.categoria} className="market-section">
           <h3 className="market-section-title">{row.titulo}</h3>

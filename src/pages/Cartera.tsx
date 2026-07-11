@@ -107,12 +107,15 @@ export default function CarteraPage() {
     return (
       <div className="container">
         <h1>Cartera</h1>
-        <div className="alert warn">
-          {authDesactivado
-            ? "Activa sesion real para usar la cartera (AUTH_DISABLED=false)."
-            : "Inicia sesion para ver tu saldo."}
+        <div className="card">
+          <h2>Saldo disponible: $0.00</h2>
+          <hr />
+          <p className="muted">{authDesactivado ? "Activa sesion real para administrar tu saldo." : "Inicia sesion para administrar tu saldo."}</p>
+          <div className="row" style={{ gap: "0.75rem", flexWrap: "wrap" }}>
+            <Link to="/login" className="button-link">Iniciar sesion</Link>
+            <Link to="/register" className="secondary button-link">Registrarse</Link>
+          </div>
         </div>
-        <Link to="/login">Ir a login</Link>
       </div>
     );
   }

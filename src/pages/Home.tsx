@@ -3,7 +3,9 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import BettingLayout from "../components/BettingLayout";
 import LeagueFlag from "../components/LeagueFlag";
+import AuthRequiredModal from "../components/AuthRequiredModal";
 import { catalogApi } from "../api/endpoints";
+import { useAuth } from "../context/AuthContext";
 import { useCupon } from "../context/CuponContext";
 import type { CategoriaApuesta, Liga, Partido, Prediccion, PrediccionesPartido } from "../types";
 
@@ -39,6 +41,8 @@ const GOLES_OPCIONES: { key: string; label: string }[] = [
 
 export default function Home() {
   const { toggleLeg, isSelected } = useCupon();
+  const { sesionActiva } = useAuth();
+  const [authRequired, setAuthRequired] = useState(false);
   const [ligas, setLigas] = useState<Liga[]>([]);
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [predicciones, setPredicciones] = useState<Record<number, Prediccion>>({});
@@ -120,11 +124,19 @@ export default function Home() {
     clave: "local" | "empate" | "visitante",
     prob: number | undefined,
   ) {
+    if (!sesionActiva) {
+      setAuthRequired(true);
+      return;
+    }
     const labels = { local: "1 Local", empate: "X Empate", visitante: "2 Visitante" };
     toggleLeg(armarLeg(partido, "match_result", clave, labels[clave], prob));
   }
 
   function onPickGoles(partido: Partido, key: string, label: string) {
+    if (!sesionActiva) {
+      setAuthRequired(true);
+      return;
+    }
     toggleLeg(armarLeg(partido, "total_goals", key, `Goles ${label}`, probGoles(partido.id, key)));
   }
 
@@ -164,6 +176,7 @@ export default function Home() {
 
   return (
     <BettingLayout>
+      {authRequired && <AuthRequiredModal onClose={() => setAuthRequired(false)} />}
     <div className="home-layout">
       <aside className="home-sidebar">
         <div className="sidebar-group">
@@ -199,8 +212,12 @@ export default function Home() {
             Prono<span style={{ color: "var(--primary)" }}>Stats</span>
           </h1>
           <p className="muted" style={{ marginTop: 0 }}>
-            Pronosticos de futbol por estadisticas. Ligas de America con datos reales del dataset.
+            Pronosticos deportivos con datos reales.
           </p>
+          <p className="muted" style={{ margin: "0.25rem 0 0" }}>
+            Estadisticas historicas · IA para analisis · Cobertura de ligas americanas
+          </p>
+          <p style={{ marginTop: "0.5rem" }}>Explora todos los pronosticos sin registrarte.</p>
         </div>
 
         <div className="home-searchbar">

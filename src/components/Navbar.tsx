@@ -102,7 +102,7 @@ export default function Navbar() {
         </nav>
 
         <div className="user-box user-box-header">
-          {usuario && (
+          {sesionActiva && usuario ? (
             <>
               <NavLink to="/cartera" className="wallet-link" onClick={closeMenu}>
                 <Icon name="wallet" size={18} />
@@ -117,6 +117,15 @@ export default function Navbar() {
                   Salir
                 </button>
               )}
+            </>
+          ) : (
+            <>
+              <NavLink to="/cartera" className="wallet-link" onClick={closeMenu}>
+                <Icon name="wallet" size={18} />
+                <span className="wallet-link-text">Saldo: $0.00</span>
+              </NavLink>
+              <NavLink to="/login" className="nav-logout" onClick={closeMenu}>Iniciar sesion</NavLink>
+              <NavLink to="/register" className="nav-logout" onClick={closeMenu}>Registrarse</NavLink>
             </>
           )}
         </div>

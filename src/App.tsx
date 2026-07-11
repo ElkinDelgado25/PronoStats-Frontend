@@ -30,14 +30,14 @@ export default function App() {
   const { usuario, sesionActiva } = useAuth();
   const location = useLocation();
   const isAuthRoute = AUTH_ROUTES.includes(location.pathname);
-  const showMobileAuthBar = Boolean(usuario && !isAuthRoute && !sesionActiva);
+  const showMobileAuthBar = Boolean(!sesionActiva && !isAuthRoute);
 
   return (
     <div className={`app-shell${showMobileAuthBar ? " has-mobile-auth-bar" : ""}`}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido principal
       </a>
-      {usuario && !isAuthRoute && <Navbar />}
+      {!isAuthRoute && <Navbar />}
       <main id="main-content" className={isAuthRoute ? "auth-main" : "app-main"}>
         <Suspense fallback={<div className="center-note" aria-live="polite">Cargando pantalla...</div>}>
           <Routes>
@@ -49,30 +49,9 @@ export default function App() {
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
 
-          <Route
-            path="/home"
-            element={
-              <ProtectedRoute>
-                <Home />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/matches"
-            element={
-              <ProtectedRoute>
-                <Matches />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/matches/:id"
-            element={
-              <ProtectedRoute>
-                <MatchDetail />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/home" element={<Home />} />
+          <Route path="/matches" element={<Matches />} />
+          <Route path="/matches/:id" element={<MatchDetail />} />
           <Route
             path="/favorites"
             element={
@@ -81,22 +60,8 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/compare"
-            element={
-              <ProtectedRoute>
-                <CompareTeams />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/teams/:id"
-            element={
-              <ProtectedRoute>
-                <TeamStats />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/compare" element={<CompareTeams />} />
+          <Route path="/teams/:id" element={<TeamStats />} />
           <Route
             path="/history"
             element={
@@ -105,14 +70,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute>
-                <Dashboard />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/dashboard" element={<Dashboard />} />
           <Route
             path="/pronostico/:uuid"
             element={
@@ -129,14 +87,7 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/cartera"
-            element={
-              <ProtectedRoute>
-                <CarteraPage />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/cartera" element={<CarteraPage />} />
           <Route
             path="/cupon"
             element={
