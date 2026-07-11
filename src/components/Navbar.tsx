@@ -1,16 +1,17 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Icon from "./Icon";
+import MobileNavDrawer from "./MobileNavDrawer";
 import NavbarLatamTicker from "./NavbarLatamTicker";
 
-function NavLinks({ onNavigate }: { onNavigate: () => void }) {
+function DesktopNavLinks({ onNavigate }: { onNavigate: () => void }) {
   const { isAdmin, authDesactivado } = useAuth();
 
   return (
     <>
       <div className="nav-group">
-        <span className="nav-group-label">Apuestas</span>
         <NavLink to="/home" onClick={onNavigate}>
           <Icon name="chart" size={17} /> Inicio
         </NavLink>
@@ -22,7 +23,6 @@ function NavLinks({ onNavigate }: { onNavigate: () => void }) {
         </NavLink>
       </div>
       <div className="nav-group">
-        <span className="nav-group-label">Mi actividad</span>
         <NavLink to="/cupon" onClick={onNavigate}>
           <Icon name="receipt" size={17} /> Cupon
         </NavLink>
@@ -35,10 +35,9 @@ function NavLinks({ onNavigate }: { onNavigate: () => void }) {
       </div>
       {(isAdmin || authDesactivado) && (
         <div className="nav-group nav-group-utility">
-          <span className="nav-group-label">Herramientas</span>
           {isAdmin && (
             <NavLink to="/admin" onClick={onNavigate}>
-              <Icon name="shield" size={17} /> Administracion
+              <Icon name="shield" size={17} /> Admin
             </NavLink>
           )}
           {authDesactivado && (
@@ -58,6 +57,11 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
+    document.body.classList.toggle("mobile-menu-open", menuOpen);
+    return () => document.body.classList.remove("mobile-menu-open");
+  }, [menuOpen]);
+
+  useEffect(() => {
     if (!menuOpen) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -65,6 +69,14 @@ export default function Navbar() {
       document.body.style.overflow = prev;
     };
   }, [menuOpen]);
+
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setMenuOpen(false);
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   function handleLogout() {
     closeMenu();
@@ -83,28 +95,9 @@ export default function Navbar() {
           PRONO<span>STATS</span>
         </NavLink>
 
-        <nav
-          id="primary-navigation"
-          className={`nav-drawer${menuOpen ? " open" : ""}`}
-          aria-label="Navegacion principal"
-        >
+        <nav className="nav-drawer nav-drawer-desktop" aria-label="Navegacion principal">
           <div className="nav-drawer-inner">
-            <NavLinks onNavigate={closeMenu} />
-            <div className="nav-drawer-user">
-              {usuario && (
-                <>
-                  <NavLink to="/cartera" className="wallet-link" onClick={closeMenu}>
-                    <Icon name="wallet" size={18} />
-                    Cartera
-                  </NavLink>
-                  {sesionActiva && (
-                    <button className="nav-logout" type="button" onClick={handleLogout}>
-                      Cerrar sesion
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
+            <DesktopNavLinks onNavigate={closeMenu} />
           </div>
         </nav>
 
@@ -133,21 +126,26 @@ export default function Navbar() {
           type="button"
           aria-label={menuOpen ? "Cerrar menu" : "Abrir menu"}
           aria-expanded={menuOpen}
-          aria-controls="primary-navigation"
+          aria-controls="mobile-navigation"
           onClick={() => setMenuOpen((open) => !open)}
         >
           <Icon name={menuOpen ? "x" : "menu"} />
         </button>
-
-        {menuOpen && (
-          <button
-            type="button"
-            className="nav-drawer-backdrop"
-            aria-label="Cerrar menu"
-            onClick={closeMenu}
-          />
-        )}
       </div>
+
+      {menuOpen &&
+        createPortal(
+          <>
+            <button
+              type="button"
+              className="nav-drawer-backdrop"
+              aria-label="Cerrar menu"
+              onClick={closeMenu}
+            />
+            <MobileNavDrawer onClose={closeMenu} onLogout={handleLogout} />
+          </>,
+          document.body,
+        )}
 
       <NavbarLatamTicker />
     </header>
