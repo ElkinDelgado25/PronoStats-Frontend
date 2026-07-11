@@ -1,66 +1,115 @@
 # PronoStats-Frontend
 
-Interfaz web de **PronoStats**: catalogo de partidos, pronosticos con probabilidades,
-panel de rendimiento del modelo y administracion.
-Construida con **React + TypeScript + Vite**.
+Interfaz web de **PronoStats**: catalogo de partidos, cupon de apuestas, pronosticos con probabilidades, panel de rendimiento del modelo y administracion.
+
+**Stack:** React 18 + TypeScript + Vite 8 + React Router + Recharts.
+
+Guia de instalacion completa del monorepo: [../README.md](../README.md)
+
+---
 
 ## Requisitos
 
-- Node.js 18+
-- El backend [PronoStats-backend](../PronoStats-backend) en ejecucion.
+- Node.js **18+**
+- npm
+- Backend [PronoStats-backend](../PronoStats-backend) en ejecucion en `http://localhost:8000`
+
+---
 
 ## Instalacion
 
 ```bash
 npm install
-cp .env.example .env   # (Windows: copy .env.example .env)
+cp .env.example .env    # Windows: copy .env.example .env
 ```
 
-Configura la URL del backend en `.env`:
+Configura `.env`:
 
-```
+```env
 VITE_API_URL=http://localhost:8000
 VITE_AUTH_DISABLED=false
 ```
 
-`VITE_AUTH_DISABLED=true` solo funciona con `npm run dev`; los builds de
-produccion siempre usan autenticacion real con cookie HttpOnly.
+---
 
 ## Ejecutar
 
 ```bash
-npm run dev      # servidor de desarrollo en http://localhost:5173
-npm run build    # build de produccion
-npm run preview  # previsualizar el build
+npm run dev      # http://localhost:5173
+npm run build    # compilar para produccion
+npm run preview  # previsualizar el build en local
 ```
 
-Usuarios de ejemplo (tras correr `python -m app.seed` en el backend):
+**Orden recomendado:** primero levanta el backend, luego el frontend.
 
-- Admin: `admin@pronostats.com` / `admin123`
-- Usuario: `usuario@pronostats.com` / `usuario123`
+---
+
+## Autenticacion
+
+Usuarios de ejemplo (crear con `python -m app.seed` en el backend):
+
+| Rol | Email | Contrasena |
+| --- | --- | --- |
+| Admin | `admin@pronostats.com` | `admin123` |
+| Usuario | `usuario@pronostats.com` | `usuario123` |
+
+### Modo invitado (solo `npm run dev`)
+
+```env
+VITE_AUTH_DISABLED=true
+```
+
+Navega sin login. Los builds de produccion **siempre** requieren sesion real (cookie HttpOnly).
+
+---
+
+## Funcionalidades principales
+
+- Home con partidos, mercados 1X2/goles y cupon flotante
+- Detalle de partido con todos los mercados
+- Cupon: apuestas individual, multiple y sistema (calculo via API)
+- Cartera, boletos, consulta de pronostico
+- Favoritos, historial, comparar equipos, dashboard de metricas
+- Menu movil estilo casa de apuestas
+- Panel admin (CRUD)
+
+---
 
 ## Estructura
 
 ```
 src/
-  api/         # cliente axios + funciones tipadas (espejo del contrato del backend)
-  types/       # tipos TypeScript del dominio
-  context/     # AuthContext (cookie HttpOnly, sin JWT en localStorage)
-  components/  # Navbar, ProtectedRoute, ProbabilityBar, MatchCard
-  pages/       # Login, Register, ForgotPassword, Matches, MatchDetail, CompareTeams, AnalysisHistory, Favorites, Dashboard, Admin
-  App.tsx      # rutas
-  main.tsx     # punto de entrada
+  api/              # Cliente HTTP + endpoints tipados
+  types/            # Tipos del dominio
+  context/          # AuthContext, CuponContext
+  components/       # Navbar, CuponSidebar, BettingLayout, etc.
+  pages/            # Rutas de la aplicacion
+  utils/            # Cuotas, banderas, calculo de cupon
+  App.tsx           # Router principal
+  main.tsx
 ```
 
-## Pantallas y su relacion con las historias de usuario
+---
 
-| Pantalla | Descripcion | HU |
-| --- | --- | --- |
-| Login / Registro / Recuperar | Autenticacion | HU-01, HU-02, HU-03 |
-| Partidos | Catalogo con filtros liga/fecha/estado | HU-04, HU-05 |
-| Detalle de partido | Pronostico 1X2, estadisticas, confianza e historial | HU-06, HU-07, HU-08, HU-09 |
-| Comparar | Comparacion de dos equipos en una sola vista | HU-11 |
-| Favoritos | Equipos guardados | HU-13 |
-| Historial | Analisis consultados por el usuario | HU-14 |
-| Rendimiento | Aciertos vs fallos del modelo | Panel de metricas |
-| Administracion | CRUD de ligas, equipos, partidos y resultados + resumen | HU-15, HU-16, HU-17 |
+## Pantallas (historias de usuario)
+
+| Pantalla | HU |
+| --- | --- |
+| Login / Registro / Recuperar | HU-01, HU-02, HU-03 |
+| Partidos / Detalle | HU-04, HU-05, HU-06, HU-07, HU-08, HU-09 |
+| Comparar equipos | HU-11 |
+| Favoritos | HU-13 |
+| Historial | HU-14 |
+| Rendimiento del modelo | Panel metricas |
+| Administracion | HU-15, HU-16, HU-17 |
+| Cupon / Boletos | Combinadas y cartera |
+
+---
+
+## Solucion de problemas
+
+| Problema | Solucion |
+| --- | --- |
+| Pantalla vacia / sin partidos | Verifica que el backend este activo y `VITE_API_URL` sea correcto |
+| Error de red en login | Revisa CORS en el backend (`CORS_ORIGINS`) |
+| Cambios en `.env` no aplican | Reinicia `npm run dev` |
