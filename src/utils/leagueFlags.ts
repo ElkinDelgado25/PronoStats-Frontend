@@ -2,21 +2,67 @@
 
 const PAIS_A_CODIGO: Record<string, string> = {
   Argentina: "ar",
+  Bolivia: "bo",
   Brasil: "br",
+  Chile: "cl",
   Colombia: "co",
-  Mexico: "mx",
+  "Costa Rica": "cr",
   Ecuador: "ec",
+  "El Salvador": "sv",
+  Guatemala: "gt",
+  Honduras: "hn",
+  Mexico: "mx",
+  Nicaragua: "ni",
+  Panama: "pa",
+  Paraguay: "py",
+  Peru: "pe",
+  Uruguay: "uy",
+  Venezuela: "ve",
   "Estados Unidos": "us",
 };
 
 const PAIS_A_EMOJI: Record<string, string> = {
   Argentina: "🇦🇷",
+  Bolivia: "🇧🇴",
   Brasil: "🇧🇷",
+  Chile: "🇨🇱",
   Colombia: "🇨🇴",
-  Mexico: "🇲🇽",
+  "Costa Rica": "🇨🇷",
   Ecuador: "🇪🇨",
+  "El Salvador": "🇸🇻",
+  Guatemala: "🇬🇹",
+  Honduras: "🇭🇳",
+  Mexico: "🇲🇽",
+  Nicaragua: "🇳🇮",
+  Panama: "🇵🇦",
+  Paraguay: "🇵🇾",
+  Peru: "🇵🇪",
+  Uruguay: "🇺🇾",
+  Venezuela: "🇻🇪",
   "Estados Unidos": "🇺🇸",
 };
+
+/** Paises mostrados en el ticker del navbar (Latinoamerica + MLS). */
+export const PAISES_LATINOAMERICA: readonly string[] = [
+  "Argentina",
+  "Bolivia",
+  "Brasil",
+  "Chile",
+  "Colombia",
+  "Costa Rica",
+  "Ecuador",
+  "El Salvador",
+  "Guatemala",
+  "Honduras",
+  "Mexico",
+  "Nicaragua",
+  "Panama",
+  "Paraguay",
+  "Peru",
+  "Uruguay",
+  "Venezuela",
+  "Estados Unidos",
+] as const;
 
 export function codigoPais(pais: string): string | null {
   return PAIS_A_CODIGO[pais] ?? null;

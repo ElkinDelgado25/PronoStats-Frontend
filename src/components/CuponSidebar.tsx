@@ -127,78 +127,84 @@ export default function CuponSidebar() {
         ))}
       </div>
 
-      <div className="cupon-sidebar-body">
-        {legs.length === 0 ? (
-          <p className="cupon-sidebar-empty">
-            Tu cupon esta vacio. Elige una opcion en un partido para agregarla aqui.
-          </p>
-        ) : (
-          <ul className="cupon-sidebar-legs">
-            {legs.map((leg) => (
-              <li key={leg.key} className="cupon-sidebar-leg">
-                <button
-                  type="button"
-                  className="cupon-sidebar-leg-remove"
-                  onClick={() => removeLeg(leg.key)}
-                  aria-label="Quitar seleccion"
-                >
-                  ×
-                </button>
-                <div className="cupon-sidebar-leg-text">
-                  <span className="cupon-sidebar-leg-match">{leg.label.split(" — ")[0]}</span>
-                  <span className="cupon-sidebar-leg-pick">
-                    {leg.label.split(" — ")[1] ?? leg.label}
-                  </span>
-                </div>
-                <span className="cupon-sidebar-leg-odds">{formatCuota(leg.probabilidad)}</span>
-              </li>
-            ))}
-          </ul>
+      <div className="cupon-sidebar-scroll">
+        <div className="cupon-sidebar-body">
+          {legs.length === 0 ? (
+            <p className="cupon-sidebar-empty">
+              Tu cupon esta vacio. Elige una opcion en un partido para agregarla aqui.
+            </p>
+          ) : (
+            <ul className="cupon-sidebar-legs">
+              {legs.map((leg) => (
+                <li key={leg.key} className="cupon-sidebar-leg">
+                  <button
+                    type="button"
+                    className="cupon-sidebar-leg-remove"
+                    onClick={() => removeLeg(leg.key)}
+                    aria-label="Quitar seleccion"
+                  >
+                    ×
+                  </button>
+                  <div className="cupon-sidebar-leg-text">
+                    <span className="cupon-sidebar-leg-match">{leg.label.split(" — ")[0]}</span>
+                    <span className="cupon-sidebar-leg-pick">
+                      {leg.label.split(" — ")[1] ?? leg.label}
+                    </span>
+                  </div>
+                  <span className="cupon-sidebar-leg-odds">{formatCuota(leg.probabilidad)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+
+        {legs.length > 0 && (
+          <div className="cupon-sidebar-form">
+            {tipo === "sistema" && (
+              <label className="cupon-sidebar-stake">
+                Sistema k
+                <input
+                  type="number"
+                  min={2}
+                  max={legs.length}
+                  value={sistemaK}
+                  onChange={(e) => setSistemaK(e.target.value)}
+                />
+              </label>
+            )}
+            <label className="cupon-sidebar-stake">
+              {etiquetaImporte(tipo)}
+              <input
+                type="number"
+                min="1"
+                step="0.5"
+                value={importe}
+                onChange={(e) => setImporte(e.target.value)}
+              />
+            </label>
+
+            <CuponTotals
+              tipo={tipo}
+              importe={importeNum}
+              numLegs={legs.length}
+              sistemaK={Number(sistemaK) || 2}
+              resultado={resultado}
+            />
+
+            {error && <div className="alert error">{error}</div>}
+          </div>
         )}
       </div>
 
       {legs.length > 0 && (
         <footer className="cupon-sidebar-footer">
-          {tipo === "sistema" && (
-            <label className="cupon-sidebar-stake">
-              Sistema k
-              <input
-                type="number"
-                min={2}
-                max={legs.length}
-                value={sistemaK}
-                onChange={(e) => setSistemaK(e.target.value)}
-              />
-            </label>
-          )}
-          <label className="cupon-sidebar-stake">
-            {etiquetaImporte(tipo)}
-            <input
-              type="number"
-              min="1"
-              step="0.5"
-              value={importe}
-              onChange={(e) => setImporte(e.target.value)}
-            />
-          </label>
-
-          <CuponTotals
-            tipo={tipo}
-            importe={importeNum}
-            numLegs={legs.length}
-            sistemaK={Number(sistemaK) || 2}
-            resultado={resultado}
-          />
-
-          {error && <div className="alert error">{error}</div>}
-
           {sesionActiva ? (
             <Link to="/cupon" className="cupon-sidebar-cta">
-              Realizar pronostico
+              Apostar
             </Link>
           ) : (
             <Link to="/login" className="cupon-sidebar-cta">
-              Inicia sesion para realizar pronostico
+              Inicia sesion para apostar
             </Link>
           )}
         </footer>

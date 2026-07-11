@@ -1,6 +1,7 @@
 import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import Navbar from "./components/Navbar";
+import MobileAuthBar from "./components/MobileAuthBar";
 import ProtectedRoute from "./components/ProtectedRoute";
 import { useAuth } from "./context/AuthContext";
 
@@ -26,12 +27,13 @@ const CarteraPage = lazy(() => import("./pages/Cartera"));
 const AUTH_ROUTES = ["/login", "/register", "/forgot-password", "/reset-password"];
 
 export default function App() {
-  const { usuario } = useAuth();
+  const { usuario, sesionActiva } = useAuth();
   const location = useLocation();
   const isAuthRoute = AUTH_ROUTES.includes(location.pathname);
+  const showMobileAuthBar = Boolean(usuario && !isAuthRoute && !sesionActiva);
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell${showMobileAuthBar ? " has-mobile-auth-bar" : ""}`}>
       <a className="skip-link" href="#main-content">
         Saltar al contenido principal
       </a>
@@ -164,6 +166,7 @@ export default function App() {
           </Routes>
         </Suspense>
       </main>
+      {showMobileAuthBar && <MobileAuthBar />}
     </div>
   );
 }
