@@ -33,14 +33,14 @@ export default function CarteraPage() {
       return;
     }
     setLoading(true);
-    Promise.all([walletApi.balance(), boletosApi.mine(), walletApi.stripeStatus()])
-      .then(([c, b, stripe]) => {
+    Promise.all([walletApi.balance(), boletosApi.mine()])
+      .then(([c, b]) => {
         setCartera(c);
         setBoletos(b);
-        setStripeStatus(stripe);
       })
       .catch((err) => setError(extractError(err)))
       .finally(() => setLoading(false));
+    walletApi.stripeStatus().then(setStripeStatus).catch(() => setStripeStatus(null));
   }, [sesionActiva]);
 
   useEffect(() => {
