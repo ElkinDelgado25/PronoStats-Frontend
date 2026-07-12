@@ -2978,3 +2978,11 @@ th {
     animation-iteration-count: 1 !important;
   }
 }
+
+/* Incompatibilidad de Cupon */
+.odds-btn.incompatible,
+.market-cell.incompatible {
+  opacity: 0.35;
+  cursor: not-allowed !important;
+}
+

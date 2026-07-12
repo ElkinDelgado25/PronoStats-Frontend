@@ -4,6 +4,8 @@ import {
   CartesianGrid,
   Cell,
   Legend,
+  Line,
+  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
@@ -232,6 +234,60 @@ export function UsageStatsChart({ items, height = 260 }: UsageStatsChartProps) {
           <YAxis stroke="#93c0a6" fontSize={12} allowDecimals={false} />
           <Tooltip contentStyle={tooltipStyle} />
           <Bar dataKey="value" name="Total" fill={COLORS.primary} radius={[6, 6, 0, 0]} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+interface BalanceHistoryChartProps {
+  data: { date: string; saldo: number }[];
+  height?: number;
+}
+
+export function BalanceHistoryChart({ data, height = 240 }: BalanceHistoryChartProps) {
+  return (
+    <div style={{ width: "100%", height }}>
+      <ResponsiveContainer>
+        <LineChart data={data} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#245038" />
+          <XAxis dataKey="date" stroke="#93c0a6" fontSize={11} />
+          <YAxis stroke="#93c0a6" fontSize={11} unit="$" />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toFixed(2)}`, "Saldo"]} />
+          <Line
+            type="monotone"
+            dataKey="saldo"
+            name="Saldo"
+            stroke={COLORS.primary}
+            strokeWidth={2.5}
+            dot={{ r: 4 }}
+            activeDot={{ r: 6 }}
+          />
+        </LineChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
+
+interface MonthlyNetProfitChartProps {
+  data: { month: string; ganancia: number }[];
+  height?: number;
+}
+
+export function MonthlyNetProfitChart({ data, height = 240 }: MonthlyNetProfitChartProps) {
+  return (
+    <div style={{ width: "100%", height }}>
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 8, right: 20, left: -10, bottom: 0 }}>
+          <CartesianGrid strokeDasharray="3 3" stroke="#245038" />
+          <XAxis dataKey="month" stroke="#93c0a6" fontSize={11} />
+          <YAxis stroke="#93c0a6" fontSize={11} unit="$" />
+          <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => [`$${v.toFixed(2)}`, "Ganancia Neta"]} />
+          <Bar dataKey="ganancia" name="Ganancia Neta" fill={COLORS.secondary} radius={[6, 6, 0, 0]}>
+            {data.map((entry, index) => (
+              <Cell key={`cell-${index}`} fill={entry.ganancia >= 0 ? COLORS.win : COLORS.loss} />
+            ))}
+          </Bar>
         </BarChart>
       </ResponsiveContainer>
     </div>

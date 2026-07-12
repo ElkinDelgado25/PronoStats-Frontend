@@ -41,7 +41,7 @@ const GOLES_OPCIONES: { key: string; label: string }[] = [
 ];
 
 export default function Home() {
-  const { toggleLeg, isSelected } = useCupon();
+  const { toggleLeg, isSelected, getIncompatibility } = useCupon();
   const { sesionActiva } = useAuth();
   const [authRequired, setAuthRequired] = useState(false);
   const [ligas, setLigas] = useState<Liga[]>([]);
@@ -129,6 +129,15 @@ export default function Home() {
       setAuthRequired(true);
       return;
     }
+    const reason = getIncompatibility({
+      partido_id: partido.id,
+      categoria: "match_result",
+      seleccion: clave,
+    });
+    if (reason) {
+      alert(`Selección incompatible: ${reason}`);
+      return;
+    }
     const labels = { local: "1 Local", empate: "X Empate", visitante: "2 Visitante" };
     toggleLeg(armarLeg(partido, "match_result", clave, labels[clave], prob));
   }
@@ -136,6 +145,15 @@ export default function Home() {
   function onPickGoles(partido: Partido, key: string, label: string) {
     if (!sesionActiva) {
       setAuthRequired(true);
+      return;
+    }
+    const reason = getIncompatibility({
+      partido_id: partido.id,
+      categoria: "total_goals",
+      seleccion: key,
+    });
+    if (reason) {
+      alert(`Selección incompatible: ${reason}`);
       return;
     }
     toggleLeg(armarLeg(partido, "total_goals", key, `Goles ${label}`, probGoles(partido.id, key)));
@@ -348,17 +366,24 @@ export default function Home() {
                 valor: number | undefined
               ) => {
                 const selected = isSelected(p.id, "match_result", clave);
+                const incompatibilityReason = getIncompatibility({
+                  partido_id: p.id,
+                  categoria: "match_result",
+                  seleccion: clave,
+                });
                 return (
                   <button
                     type="button"
                     className={`market-cell ${valor === undefined ? "empty" : ""} ${
                       pred?.pronostico === clave ? "best" : ""
-                    } ${selected ? "picked" : ""}`}
+                    } ${selected ? "picked" : ""} ${incompatibilityReason ? "incompatible" : ""}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       onPick1x2(p, clave, valor);
                     }}
                     aria-pressed={selected}
+                    disabled={Boolean(incompatibilityReason)}
+                    title={incompatibilityReason || undefined}
                     aria-label={`${p.local.nombre} vs ${p.visitante.nombre}: ${
                       clave === "local" ? "local" : clave === "empate" ? "empate" : "visitante"
                     }${valor === undefined ? "" : ` ${formatCuota(valor)}`}`}
@@ -373,17 +398,24 @@ export default function Home() {
               const celdaGoles = (key: string, label: string) => {
                 const valor = probGoles(p.id, key);
                 const selected = isSelected(p.id, "total_goals", key);
+                const incompatibilityReason = getIncompatibility({
+                  partido_id: p.id,
+                  categoria: "total_goals",
+                  seleccion: key,
+                });
                 return (
                   <button
                     type="button"
                     className={`market-cell ${valor === undefined ? "empty" : ""} ${
                       selected ? "picked" : ""
-                    }`}
+                    } ${incompatibilityReason ? "incompatible" : ""}`}
                     onClick={(e) => {
                       e.stopPropagation();
                       onPickGoles(p, key, label);
                     }}
                     aria-pressed={selected}
+                    disabled={Boolean(incompatibilityReason)}
+                    title={incompatibilityReason || undefined}
                     aria-label={`Goles ${label} ${p.local.nombre} vs ${p.visitante.nombre}`}
                   >
                     <span className="mc-label">{label}</span>

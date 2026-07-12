@@ -89,7 +89,7 @@ export default function MatchMarketsBoard({
   partido: Partido;
   predicciones: PrediccionCategoria[];
 }) {
-  const { toggleLeg, isSelected } = useCupon();
+  const { toggleLeg, isSelected, getIncompatibility } = useCupon();
   const { sesionActiva } = useAuth();
   const [authRequired, setAuthRequired] = useState(false);
   const rows = buildRows(partido, predicciones);
@@ -102,6 +102,15 @@ export default function MatchMarketsBoard({
   ) {
     if (!sesionActiva) {
       setAuthRequired(true);
+      return;
+    }
+    const reason = getIncompatibility({
+      partido_id: partido.id,
+      categoria,
+      seleccion,
+    });
+    if (reason) {
+      alert(`Selección incompatible: ${reason}`);
       return;
     }
     const catLabel = etiquetaCategoria[categoria];
@@ -131,13 +140,22 @@ export default function MatchMarketsBoard({
           >
             {row.opciones.map((op) => {
               const selected = isSelected(partido.id, row.categoria, op.key);
+              const incompatibilityReason = getIncompatibility({
+                partido_id: partido.id,
+                categoria: row.categoria,
+                seleccion: op.key,
+              });
               return (
                 <button
                   key={op.key}
                   type="button"
-                  className={`odds-btn ${selected ? "picked" : ""}`}
+                  className={`odds-btn ${selected ? "picked" : ""} ${
+                    incompatibilityReason ? "incompatible" : ""
+                  }`}
                   onClick={() => pick(row.categoria, op.key, op.label, op.prob)}
                   aria-pressed={selected}
+                  disabled={Boolean(incompatibilityReason)}
+                  title={incompatibilityReason || undefined}
                 >
                   <span className="odds-btn-label">{op.label}</span>
                   <span className="odds-btn-value">{formatCuota(op.prob)}</span>
