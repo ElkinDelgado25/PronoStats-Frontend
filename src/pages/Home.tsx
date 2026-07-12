@@ -8,6 +8,7 @@ import { catalogApi } from "../api/endpoints";
 import { useAuth } from "../context/AuthContext";
 import { useCupon } from "../context/CuponContext";
 import type { CategoriaApuesta, Liga, Partido, Prediccion, PrediccionesPartido } from "../types";
+import { formatCuota } from "../utils/odds";
 
 type MercadoVista = "match_result" | "total_goals";
 
@@ -360,12 +361,12 @@ export default function Home() {
                     aria-pressed={selected}
                     aria-label={`${p.local.nombre} vs ${p.visitante.nombre}: ${
                       clave === "local" ? "local" : clave === "empate" ? "empate" : "visitante"
-                    }${valor === undefined ? "" : ` ${pct(valor)}`}`}
+                    }${valor === undefined ? "" : ` ${formatCuota(valor)}`}`}
                   >
                     <span className="mc-label">
                       {clave === "local" ? "1" : clave === "empate" ? "X" : "2"}
                     </span>
-                    <span className="mc-val">{valor === undefined ? "-" : pct(valor)}</span>
+                    <span className="mc-val">{valor === undefined ? "-" : formatCuota(valor)}</span>
                   </button>
                 );
               };
@@ -386,7 +387,7 @@ export default function Home() {
                     aria-label={`Goles ${label} ${p.local.nombre} vs ${p.visitante.nombre}`}
                   >
                     <span className="mc-label">{label}</span>
-                    <span className="mc-val">{valor === undefined ? "-" : pct(valor)}</span>
+                    <span className="mc-val">{valor === undefined ? "-" : formatCuota(valor)}</span>
                   </button>
                 );
               };
