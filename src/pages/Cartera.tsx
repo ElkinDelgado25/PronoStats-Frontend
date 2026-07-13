@@ -353,18 +353,18 @@ export default function CarteraPage() {
               <h3>Mis boletos</h3>
               {boletos.length === 0 ? (
                 <p className="muted">
-                  Sin boletos. <Link to="/cupon">Armar cupon</Link>
+                  Sin boletos. <Link to="/home" state={{ openCupon: true }}>Armar cupon</Link>
                 </p>
               ) : (
                 <ul className="cupon-list">
                   {boletos.map((b) => (
                     <li key={b.uuid} className="cupon-item">
                       <div>
-                        <Link to={`/consulta-boleto?uuid=${b.uuid}`}>
-                          <code>{b.uuid.slice(0, 8)}...</code>
+                        <Link to={`/pronostico/${b.uuid}`}>
+                          <code>{b.codigo_pronostico ?? b.uuid.slice(0, 8)}</code>
                         </Link>
                         <div className="muted">
-                          {b.tipo} — {b.estado}
+                          {b.tipo} — {b.estado} — {b.pagado ? "pagado" : "no pagado"}
                         </div>
                       </div>
                       <span>${b.valor_total.toFixed(2)}</span>

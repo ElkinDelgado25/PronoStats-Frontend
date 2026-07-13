@@ -40,7 +40,7 @@ export default function PronosticoPage() {
   return (
     <div className="container pronostico-page">
       <p>
-        <Link to="/cupon">&larr; Volver al cupon</Link>
+        <Link to="/home" state={{ openCupon: true }}>&larr; Volver al cupon</Link>
       </p>
       <h1>Tu pronostico {codigoPronostico(boleto.uuid)}</h1>
       <p className="muted">

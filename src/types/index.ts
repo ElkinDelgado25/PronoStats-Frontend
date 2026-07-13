@@ -236,6 +236,8 @@ export interface Boleto {
   uuid: string;
   tipo: TipoCombinada;
   estado: EstadoBoleto;
+  /** false = solo codigo, sin debito de cartera */
+  pagado: boolean;
   importe: number;
   valor_total: number;
   cuota_combinada: number | null;
@@ -248,6 +250,7 @@ export interface Boleto {
   creado_en: string;
   liquidado_en: string | null;
   mensaje_estado?: string;
+  mensaje?: string | null;
 }
 
 export interface MovimientoCartera {

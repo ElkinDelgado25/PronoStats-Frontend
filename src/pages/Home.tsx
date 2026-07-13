@@ -3,9 +3,7 @@ import { Link } from "react-router-dom";
 import Icon from "../components/Icon";
 import BettingLayout from "../components/BettingLayout";
 import LeagueFlag from "../components/LeagueFlag";
-import AuthRequiredModal from "../components/AuthRequiredModal";
 import { catalogApi } from "../api/endpoints";
-import { useAuth } from "../context/AuthContext";
 import { useCupon } from "../context/CuponContext";
 import type { CategoriaApuesta, Liga, Partido, Prediccion, PrediccionesPartido } from "../types";
 import { formatCuota } from "../utils/odds";
@@ -42,8 +40,6 @@ const GOLES_OPCIONES: { key: string; label: string }[] = [
 
 export default function Home() {
   const { toggleLeg, isSelected, getIncompatibility } = useCupon();
-  const { sesionActiva } = useAuth();
-  const [authRequired, setAuthRequired] = useState(false);
   const [ligas, setLigas] = useState<Liga[]>([]);
   const [partidos, setPartidos] = useState<Partido[]>([]);
   const [predicciones, setPredicciones] = useState<Record<number, Prediccion>>({});
@@ -125,10 +121,6 @@ export default function Home() {
     clave: "local" | "empate" | "visitante",
     prob: number | undefined,
   ) {
-    if (!sesionActiva) {
-      setAuthRequired(true);
-      return;
-    }
     const reason = getIncompatibility({
       partido_id: partido.id,
       categoria: "match_result",
@@ -143,10 +135,6 @@ export default function Home() {
   }
 
   function onPickGoles(partido: Partido, key: string, label: string) {
-    if (!sesionActiva) {
-      setAuthRequired(true);
-      return;
-    }
     const reason = getIncompatibility({
       partido_id: partido.id,
       categoria: "total_goals",
@@ -195,7 +183,6 @@ export default function Home() {
 
   return (
     <BettingLayout>
-      {authRequired && <AuthRequiredModal onClose={() => setAuthRequired(false)} />}
     <div className="home-layout">
       <aside className="home-sidebar">
         <div className="sidebar-group">

@@ -1,18 +1,14 @@
-import type { Boleto, EstadoBoleto, SeleccionCombinadaOut, TipoCombinada } from "../types";
+import type { Boleto, SeleccionCombinadaOut, TipoCombinada } from "../types";
+import {
+  ESTADO_HISTORIAL_LABEL,
+  estadoHistorial,
+} from "../utils/guestBoletos";
 import LeagueFlag from "./LeagueFlag";
 
 const TIPO_LABEL: Record<TipoCombinada, string> = {
   individual: "Individual",
   multiple: "Multiple",
   sistema: "Sistema",
-};
-
-const ESTADO_LABEL: Record<EstadoBoleto, string> = {
-  pendiente: "En juego",
-  ganado: "Ganado",
-  perdido: "Perdido",
-  parcial: "Parcial",
-  cancelado: "Cancelado",
 };
 
 export function codigoPronostico(uuid: string): string {
@@ -99,6 +95,7 @@ interface PronosticoSlipProps {
 export default function PronosticoSlip({ boleto, showUuid = true }: PronosticoSlipProps) {
   const codigo = codigoPronostico(boleto.uuid);
   const tipo = boleto.tipo as TipoCombinada;
+  const est = estadoHistorial(boleto);
 
   return (
     <aside className="pronostico-slip">
@@ -107,9 +104,7 @@ export default function PronosticoSlip({ boleto, showUuid = true }: PronosticoSl
           <span>CUPON</span>
           <span className="pronostico-slip-count">{boleto.selecciones.length}</span>
         </div>
-        <span className={`pronostico-slip-estado ${boleto.estado}`}>
-          {ESTADO_LABEL[boleto.estado]}
-        </span>
+        <span className={`estado-historial ${est}`}>{ESTADO_HISTORIAL_LABEL[est]}</span>
       </header>
 
       <div className="pronostico-slip-tabs">

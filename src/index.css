@@ -2770,6 +2770,7 @@ th {
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
   min-height: 48px;
   text-align: center;
   background: var(--primary);
@@ -2777,8 +2778,132 @@ th {
   font-weight: 800;
   font-size: 0.95rem;
   padding: 0.75rem 1rem;
+  border: none;
   border-radius: 8px;
   text-decoration: none;
+  cursor: pointer;
+}
+
+.cupon-sidebar-cta:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cupon-sidebar-result {
+  padding: 0.75rem 1rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.cupon-sidebar-result .pronostico-slip {
+  max-width: none;
+  margin: 0;
+}
+
+.cupon-sidebar-result-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.cupon-sidebar-unpaid-hint {
+  font-size: 0.8rem;
+  margin: 0;
+}
+
+.historial-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0.75rem 0 1rem;
+}
+
+.historial-filtros button {
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 0.4rem 0.75rem;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.historial-filtros button.active {
+  background: var(--primary);
+  color: #06120b;
+  border-color: var(--primary);
+}
+
+.estado-historial {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 0.28rem 0.6rem;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.estado-historial.cashout {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+  color: var(--warning);
+}
+
+.estado-historial.pagado {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--primary);
+}
+
+.estado-historial.perdido {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
+}
+
+.estado-historial.cancelado {
+  background: color-mix(in srgb, var(--text-dim) 22%, transparent);
+  color: var(--text-dim);
+}
+
+.pronostico-pago-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  margin: 0.5rem 0.85rem 0;
+  width: fit-content;
+}
+
+.pronostico-pago-badge.inline {
+  margin: 0;
+}
+
+.pronostico-pago-badge.pagado {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--primary);
+}
+
+.pronostico-pago-badge.no-pagado {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+  color: var(--warning);
+}
+
+.historial-boleto-badges {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.35rem;
+}
+
+.historial-boleto-legs {
+  margin: 0.75rem 0 0;
+  padding-left: 1.1rem;
+  font-size: 0.85rem;
+  color: var(--text-dim);
 }
 
 .cupon-totals-block {

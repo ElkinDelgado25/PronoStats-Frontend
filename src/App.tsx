@@ -19,7 +19,6 @@ const AnalysisHistory = lazy(() => import("./pages/AnalysisHistory"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const Admin = lazy(() => import("./pages/Admin"));
 const MockData = lazy(() => import("./pages/MockData"));
-const Cupon = lazy(() => import("./pages/Cupon"));
 const PronosticoPage = lazy(() => import("./pages/PronosticoPage"));
 const ConsultaBoleto = lazy(() => import("./pages/ConsultaBoleto"));
 const CarteraPage = lazy(() => import("./pages/Cartera"));
@@ -62,39 +61,14 @@ export default function App() {
           />
           <Route path="/compare" element={<CompareTeams />} />
           <Route path="/teams/:id" element={<TeamStats />} />
-          <Route
-            path="/history"
-            element={
-              <ProtectedRoute>
-                <AnalysisHistory />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/history" element={<AnalysisHistory />} />
           <Route path="/dashboard" element={<Dashboard />} />
-          <Route
-            path="/pronostico/:uuid"
-            element={
-              <ProtectedRoute>
-                <PronosticoPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/consulta-boleto"
-            element={
-              <ProtectedRoute>
-                <ConsultaBoleto />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/pronostico/:uuid" element={<PronosticoPage />} />
+          <Route path="/consulta-boleto" element={<ConsultaBoleto />} />
           <Route path="/cartera" element={<CarteraPage />} />
           <Route
             path="/cupon"
-            element={
-              <ProtectedRoute>
-                <Cupon />
-              </ProtectedRoute>
-            }
+            element={<Navigate to="/home" replace state={{ openCupon: true }} />}
           />
           <Route
             path="/datos-mock"

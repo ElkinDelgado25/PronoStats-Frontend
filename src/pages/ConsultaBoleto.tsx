@@ -42,7 +42,7 @@ export default function ConsultaBoleto() {
   return (
     <div className="container">
       <p>
-        <Link to="/cupon">&larr; Volver al cupon</Link>
+        <Link to="/home" state={{ openCupon: true }}>&larr; Volver al cupon</Link>
       </p>
       <h1>Consulta tu pronostico</h1>
       <p className="muted">

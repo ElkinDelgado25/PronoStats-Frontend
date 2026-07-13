@@ -153,6 +153,9 @@ export const boletosApi = {
   }) => api.post<Boleto>("/boletos", data).then((r) => r.data),
   mine: () => api.get<Boleto[]>("/boletos").then((r) => r.data),
   consult: (uuid: string) => api.get<Boleto>(`/boletos/consulta/${uuid}`).then((r) => r.data),
+  pay: (uuid: string) => api.post<Boleto>(`/boletos/${uuid}/pagar`).then((r) => r.data),
+  claim: (uuids: string[]) =>
+    api.post<Boleto[]>("/boletos/reclamar", { uuids }).then((r) => r.data),
 };
 
 // ---- Admin (HU-15, HU-16, HU-17) ----
