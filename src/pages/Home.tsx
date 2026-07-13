@@ -54,8 +54,13 @@ export default function Home() {
     setLoading(true);
     Promise.all([catalogApi.leagues(), catalogApi.matches({ estado: "programado" })])
       .then(([ls, ms]) => {
-        setLigas(ls);
-        setPartidos(ms);
+        setLigas(Array.isArray(ls) ? ls : []);
+        setPartidos(Array.isArray(ms) ? ms : []);
+        if (!Array.isArray(ms)) {
+          setError(
+            "La API no devolvio la lista de partidos. Revisa que el proxy /api apunte al backend.",
+          );
+        }
       })
       .catch(() =>
         setError("No se pudieron cargar los datos. Verifica que el backend este en ejecucion.")
@@ -64,7 +69,7 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    if (partidos.length === 0) return;
+    if (!Array.isArray(partidos) || partidos.length === 0) return;
     let cancelled = false;
     Promise.allSettled(partidos.map((m) => catalogApi.prediction(m.id))).then((res) => {
       if (cancelled) return;
@@ -80,7 +85,7 @@ export default function Home() {
   }, [partidos]);
 
   useEffect(() => {
-    if (mercadoVista !== "total_goals" || partidos.length === 0) return;
+    if (mercadoVista !== "total_goals" || !Array.isArray(partidos) || partidos.length === 0) return;
     let cancelled = false;
     Promise.allSettled(partidos.map((p) => catalogApi.predictions(p.id))).then((res) => {
       if (cancelled) return;
@@ -147,20 +152,22 @@ export default function Home() {
     toggleLeg(armarLeg(partido, "total_goals", key, `Goles ${label}`, probGoles(partido.id, key)));
   }
 
+  const listaPartidos = Array.isArray(partidos) ? partidos : [];
+
   const partidosFiltrados = useMemo(() => {
     const q = busqueda.trim().toLowerCase();
-    return partidos.filter((p) => {
+    return listaPartidos.filter((p) => {
       if (ligaSel !== null && p.liga_id !== ligaSel) return false;
       if (q && !`${p.local.nombre} ${p.visitante.nombre}`.toLowerCase().includes(q)) return false;
       return true;
     });
-  }, [partidos, ligaSel, busqueda]);
+  }, [listaPartidos, ligaSel, busqueda]);
 
   const conteoPorLiga = useMemo(() => {
     const c: Record<number, number> = {};
-    partidos.forEach((p) => (c[p.liga_id] = (c[p.liga_id] ?? 0) + 1));
+    listaPartidos.forEach((p) => (c[p.liga_id] = (c[p.liga_id] ?? 0) + 1));
     return c;
-  }, [partidos]);
+  }, [listaPartidos]);
 
   const destacados = useMemo(() => {
     return [...partidosFiltrados]
@@ -193,7 +200,7 @@ export default function Home() {
           >
             <span className="ico"><Icon name="ticket" size={18} /></span>
             Todos los partidos
-            <span className="count">{partidos.length}</span>
+            <span className="count">{listaPartidos.length}</span>
           </button>
           {ligas.map((l) => (
             <button

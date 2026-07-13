@@ -11,7 +11,17 @@ export const api = axios.create({
 });
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    const ct = String(response.headers?.["content-type"] ?? "");
+    if (ct.includes("text/html")) {
+      return Promise.reject(
+        new Error(
+          "La API devolvio HTML en lugar de JSON. Reinicia Vite para cargar el proxy /api.",
+        ),
+      );
+    }
+    return response;
+  },
   (error) => Promise.reject(error)
 );
 
