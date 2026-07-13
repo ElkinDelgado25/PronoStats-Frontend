@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
-import { boletosApi, combinadasApi } from "../api/endpoints";
+import { boletosApi, combinadasApi, cuponesApi } from "../api/endpoints";
 import { extractError } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { useCupon } from "../context/CuponContext";
@@ -114,10 +114,8 @@ function HistorialTab({ sesionActiva }: { sesionActiva: boolean }) {
   const filtrados = boletos.filter(
     (b) => matchFiltroEstado(b, filtro) && matchRangoFechas(b, desde, hasta),
   );
-
   const visible = filtrados.slice(0, page * PAGE_SIZE);
   const hayMas = visible.length < filtrados.length;
-
   const mensajeVacio =
     filtro === "todas" && !desde && !hasta
       ? "No tienes apuestas registradas aun."
@@ -142,7 +140,6 @@ function HistorialTab({ sesionActiva }: { sesionActiva: boolean }) {
             </button>
           ))}
         </div>
-
         <div className="historial-sidebar-dates">
           <label className="historial-date-label">
             <span>Desde</span>
@@ -235,7 +232,6 @@ function HistorialTab({ sesionActiva }: { sesionActiva: boolean }) {
                       →
                     </Link>
                   </div>
-
                   <ul className="historial-sidebar-item-picks">
                     {(boleto.selecciones ?? []).slice(0, 2).map((sel, i) => (
                       <li key={i} className="historial-sidebar-item-pick">
@@ -251,7 +247,6 @@ function HistorialTab({ sesionActiva }: { sesionActiva: boolean }) {
                       </li>
                     )}
                   </ul>
-
                   <div className="historial-sidebar-item-footer">
                     <span className="historial-sidebar-item-stake">
                       <span className="muted">Apostado</span>
@@ -283,7 +278,6 @@ function HistorialTab({ sesionActiva }: { sesionActiva: boolean }) {
             })}
           </ul>
         )}
-
         {hayMas && (
           <div className="historial-sidebar-load-more">
             <button
@@ -302,7 +296,7 @@ function HistorialTab({ sesionActiva }: { sesionActiva: boolean }) {
 
 export default function CuponSidebar() {
   const { sesionActiva } = useAuth();
-  const { legs, removeLeg, clearLegs, panelOpen, setPanelOpen } = useCupon();
+  const { legs, addLeg, removeLeg, clearLegs, panelOpen, setPanelOpen } = useCupon();
   const [vista, setVista] = useState<VistaPrincipal>("cupon");
   const [mode, setMode] = useState<PanelMode>("armar");
   const [tipo, setTipo] = useState<TipoCombinada>("multiple");
@@ -315,7 +309,15 @@ export default function CuponSidebar() {
   const [consultando, setConsultando] = useState(false);
   const [error, setError] = useState("");
   const [mensajeOk, setMensajeOk] = useState("");
+  const [importCode, setImportCode] = useState("");
+  const [importing, setImporting] = useState(false);
+  const [sharedCode, setSharedCode] = useState("");
+  const [sharing, setSharing] = useState(false);
   const prevLegCount = useRef(legs.length);
+
+  useEffect(() => {
+    setSharedCode("");
+  }, [legs]);
 
   useEffect(() => {
     if (legs.length > prevLegCount.current) {
@@ -391,6 +393,7 @@ export default function CuponSidebar() {
       clearLegs();
       setVista("cupon");
       setBoletoVista(boleto);
+      setSharedCode("");
       setMensajeOk(
         boleto.mensaje ||
           (boleto.pagado
@@ -433,11 +436,100 @@ export default function CuponSidebar() {
     }
   }
 
+  async function handleImportar(e: FormEvent) {
+    e.preventDefault();
+    if (!importCode.trim()) return;
+    setImporting(true);
+    setError("");
+    setMensajeOk("");
+    try {
+      const res = await cuponesApi.importar(importCode.trim().toUpperCase());
+      if (res.valido && res.selecciones.length > 0) {
+        if (legs.length > 0) {
+          const confirmar = window.confirm(
+            "Tu cupon actual tiene selecciones. Deseas reemplazarlas con las del codigo importado?\n\nAceptar = Reemplazar\nCancelar = Fusionar",
+          );
+          if (confirmar) clearLegs();
+        }
+        res.selecciones.forEach((s) => {
+          addLeg({
+            partido_id: s.evento_id,
+            categoria: s.mercado_id,
+            seleccion: s.seleccion,
+            label: `${s.partido_label} — ${s.seleccion_label}`,
+            probabilidad: s.cuota_al_compartir,
+          });
+        });
+        setImportCode("");
+        setMode("armar");
+        setMensajeOk("Cupon importado correctamente.");
+      } else {
+        setError(res.motivo_invalidez || "El codigo no es valido o ha expirado.");
+      }
+    } catch (err) {
+      setError(extractError(err, "No se pudo importar el cupon"));
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  async function handleCompartir() {
+    if (legs.length === 0) return;
+    setSharing(true);
+    setError("");
+    setMensajeOk("");
+    try {
+      const res = await cuponesApi.compartir({
+        tipo_cupon: tipo,
+        selecciones: legs.map(({ partido_id, categoria, seleccion }) => ({
+          partido_id,
+          categoria,
+          seleccion,
+        })),
+      });
+      // Guarda labels locales para que el mock de importar muestre el partido real.
+      try {
+        const db = JSON.parse(localStorage.getItem("mock_cupones_db") || "{}") as Record<
+          string,
+          { selecciones: Array<Record<string, unknown>> }
+        >;
+        if (db[res.codigo]) {
+          db[res.codigo].selecciones = legs.map(
+            ({ partido_id, categoria, seleccion, label, probabilidad }) => ({
+              partido_id,
+              categoria,
+              seleccion,
+              cuota_al_compartir: probabilidad ?? 1.5,
+              partido_label: label.split(" — ")[0] ?? "Partido",
+              mercado_label: categoria,
+              seleccion_label: label.split(" — ")[1] ?? seleccion,
+            }),
+          );
+          localStorage.setItem("mock_cupones_db", JSON.stringify(db));
+        }
+      } catch {
+        /* ignore mock enrich */
+      }
+      setSharedCode(res.codigo);
+      setMensajeOk("Codigo para compartir generado.");
+    } catch (err) {
+      setError(extractError(err, "No se pudo generar el codigo"));
+    } finally {
+      setSharing(false);
+    }
+  }
+
+  function handleCopiar(codigo: string) {
+    void navigator.clipboard.writeText(codigo);
+    setMensajeOk("Codigo copiado al portapapeles.");
+  }
+
   function nuevoCupon() {
     setBoletoVista(null);
     setMensajeOk("");
     setError("");
     setCodigoConsulta("");
+    setSharedCode("");
     setMode("armar");
     setVista("cupon");
   }
@@ -650,11 +742,42 @@ export default function CuponSidebar() {
                   <div className="cupon-sidebar-scroll">
                     <div className="cupon-sidebar-body">
                       {legs.length === 0 ? (
-                        <p className="cupon-sidebar-empty">
-                          Tu cupon esta vacio. Elige una opcion en un partido, usa{" "}
-                          <strong>Consultar</strong> para un codigo, o abre{" "}
-                          <strong>Historial</strong>.
-                        </p>
+                        <>
+                          <p className="cupon-sidebar-empty">
+                            Tu cupon esta vacio. Elige una opcion en un partido, usa{" "}
+                            <strong>Consultar</strong> para un PRN, o abre{" "}
+                            <strong>Historial</strong>.
+                          </p>
+                          <div className="cupon-import-box">
+                            <p>O ingresa un codigo para cargar un cupon compartido:</p>
+                            <form className="cupon-import-form" onSubmit={handleImportar}>
+                              <input
+                                type="text"
+                                placeholder="Ej. HATT1"
+                                value={importCode}
+                                onChange={(e) => setImportCode(e.target.value)}
+                                maxLength={8}
+                              />
+                              <button
+                                type="submit"
+                                className="cupon-sidebar-cta"
+                                disabled={importing || !importCode.trim()}
+                              >
+                                {importing ? "..." : "Cargar"}
+                              </button>
+                            </form>
+                          </div>
+                          {error && (
+                            <div className="alert error" style={{ margin: "0.5rem" }}>
+                              {error}
+                            </div>
+                          )}
+                          {mensajeOk && (
+                            <div className="alert success" style={{ margin: "0.5rem" }}>
+                              {mensajeOk}
+                            </div>
+                          )}
+                        </>
                       ) : (
                         <ul className="cupon-sidebar-legs">
                           {legs.map((leg) => (
@@ -718,20 +841,57 @@ export default function CuponSidebar() {
                         />
 
                         {error && <div className="alert error">{error}</div>}
+                        {mensajeOk && <div className="alert success">{mensajeOk}</div>}
                       </div>
                     )}
                   </div>
 
                   {legs.length > 0 && (
                     <footer className="cupon-sidebar-footer">
-                      <button
-                        type="button"
-                        className="cupon-sidebar-cta"
-                        onClick={generarPronostico}
-                        disabled={loading}
+                      {sharedCode && (
+                        <div className="cupon-share-box">
+                          <div className="cupon-share-code">
+                            <span>Codigo para compartir:</span>
+                            <strong>{sharedCode}</strong>
+                          </div>
+                          <div className="cupon-share-action">
+                            <button
+                              type="button"
+                              className="secondary"
+                              onClick={() => handleCopiar(sharedCode)}
+                            >
+                              Copiar
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                      <div
+                        style={{
+                          display: "flex",
+                          gap: "0.5rem",
+                          marginTop: sharedCode ? "0.5rem" : "0",
+                        }}
                       >
-                        {loading ? "Generando..." : "Generar pronostico"}
-                      </button>
+                        <button
+                          type="button"
+                          className="secondary"
+                          onClick={() => void handleCompartir()}
+                          disabled={sharing || loading}
+                          title="Compartir selecciones"
+                          style={{ padding: "0.5rem 0.75rem" }}
+                        >
+                          {sharing ? "..." : "Compartir"}
+                        </button>
+                        <button
+                          type="button"
+                          className="cupon-sidebar-cta"
+                          onClick={() => void generarPronostico()}
+                          disabled={loading || sharing}
+                          style={{ flex: 1 }}
+                        >
+                          {loading ? "Generando..." : "Generar pronostico"}
+                        </button>
+                      </div>
                     </footer>
                   )}
                 </>
