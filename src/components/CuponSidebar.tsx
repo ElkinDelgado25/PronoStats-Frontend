@@ -106,7 +106,7 @@ export default function CuponSidebar() {
         boleto.mensaje ||
           (boleto.pagado
             ? "Pronostico pagado correctamente."
-            : "Pronostico generado (cashout). Guarda el codigo; inicia sesion para pagarlo."),
+            : "Codigo generado con estado pendiente. Inicia sesion o recarga para pagarlo."),
       );
       setPanelOpen(true);
     } catch (err) {
@@ -184,7 +184,7 @@ export default function CuponSidebar() {
             )}
             {!boletoCreado.pagado && (
               <p className="muted cupon-sidebar-unpaid-hint">
-                Estado <strong>Cashout</strong> (no pagado).{" "}
+                Estado <strong>Pendiente</strong> (solo codigo, no pagado).{" "}
                 {sesionActiva ? (
                   <>
                     Pagalo desde <Link to="/history">Historial</Link> o recarga en{" "}

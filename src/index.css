@@ -2847,7 +2847,7 @@ th {
   letter-spacing: 0.02em;
 }
 
-.estado-historial.cashout {
+.estado-historial.pendiente {
   background: color-mix(in srgb, var(--warning) 22%, transparent);
   color: var(--warning);
 }

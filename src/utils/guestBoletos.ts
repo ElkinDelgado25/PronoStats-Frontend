@@ -1,4 +1,4 @@
-/** Pronosticos generados sin sesion (cashout), persistidos localmente. */
+/** Pronosticos generados sin sesion, persistidos localmente. */
 
 const STORAGE_KEY = "pronostats_guest_boletos";
 
@@ -23,8 +23,13 @@ export function clearGuestBoletoIds(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
 
-/** Estado visible en historial: cashout | pagado | perdido | cancelado */
-export type EstadoHistorial = "cashout" | "pagado" | "perdido" | "cancelado";
+/**
+ * Estado visible en historial:
+ * - pendiente: codigo generado, aun no pagado
+ * - pagado: ya debitado (en juego o ganado)
+ * - perdido / cancelado
+ */
+export type EstadoHistorial = "pendiente" | "pagado" | "perdido" | "cancelado";
 
 export function estadoHistorial(boleto: {
   pagado?: boolean;
@@ -32,12 +37,12 @@ export function estadoHistorial(boleto: {
 }): EstadoHistorial {
   if (boleto.estado === "cancelado") return "cancelado";
   if (boleto.estado === "perdido") return "perdido";
-  if (boleto.pagado === false) return "cashout";
+  if (boleto.pagado === false) return "pendiente";
   return "pagado";
 }
 
 export const ESTADO_HISTORIAL_LABEL: Record<EstadoHistorial, string> = {
-  cashout: "Cashout",
+  pendiente: "Pendiente",
   pagado: "Pagado",
   perdido: "Perdido",
   cancelado: "Cancelado",

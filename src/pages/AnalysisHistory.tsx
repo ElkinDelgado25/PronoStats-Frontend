@@ -102,7 +102,7 @@ export default function AnalysisHistory() {
         <div>
           <h1>Historial de pronosticos</h1>
           <p className="muted">
-            Estados: Cashout (no pagado), Pagado, Perdido y Cancelado.
+            Estados: Pendiente (solo codigo), Pagado, Perdido y Cancelado.
           </p>
         </div>
         <Link to="/home" className="button-link" onClick={() => setPanelOpen(true)}>
@@ -111,7 +111,7 @@ export default function AnalysisHistory() {
       </div>
 
       <div className="historial-filtros" role="tablist" aria-label="Filtrar por estado">
-        {(["todos", "cashout", "pagado", "perdido", "cancelado"] as const).map((f) => (
+        {(["todos", "pendiente", "pagado", "perdido", "cancelado"] as const).map((f) => (
           <button
             key={f}
             type="button"
@@ -128,7 +128,7 @@ export default function AnalysisHistory() {
       {error && <div className="alert error">{error}</div>}
       {!sesionActiva && (
         <div className="alert warn">
-          Sin sesion ves solo los pronosticos cashout de este dispositivo.{" "}
+          Sin sesion ves los pronosticos pendientes de este dispositivo.{" "}
           <Link to="/login">Inicia sesion</Link> para pagarlos y ver todo tu historial.
         </div>
       )}
@@ -194,7 +194,7 @@ export default function AnalysisHistory() {
                   <Link to={`/pronostico/${b.uuid}`} className="button-link">
                     Ver detalle
                   </Link>
-                  {est === "cashout" && (
+                  {est === "pendiente" && (
                     sesionActiva ? (
                       <button
                         type="button"
