@@ -296,6 +296,113 @@ h1, h2, h3 {
   box-shadow: var(--shadow);
 }
 
+.match-detail-hero {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+
+.match-detail-hero-title {
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.match-detail-hero-escudo {
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+}
+
+.match-detail-hero-info {
+  font-size: 0.9rem;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+.match-markets-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+/* ── UI Compartir e Importar Cupón ─────────────────────────────── */
+.cupon-import-box {
+  margin: 1.5rem 0.5rem;
+  padding: 1rem;
+  background: var(--bg-elev-2);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cupon-import-box p {
+  font-size: 0.85rem;
+  margin: 0 0 0.75rem 0;
+  color: var(--text-dim);
+}
+
+.cupon-import-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.cupon-import-form input {
+  flex: 1;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.1em;
+  font-weight: 700;
+  min-width: 0;
+}
+
+.cupon-import-form button {
+  white-space: nowrap;
+}
+
+.cupon-share-box {
+  background: var(--bg-elev-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.75rem;
+  margin-top: 0.75rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.cupon-share-code {
+  display: flex;
+  flex-direction: column;
+}
+
+.cupon-share-code span {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+}
+
+.cupon-share-code strong {
+  font-size: 1.1rem;
+  letter-spacing: 0.1em;
+  color: var(--primary);
+}
+
+.cupon-share-action button {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+}
+
 .grid {
   display: grid;
   gap: 1rem;

@@ -22,6 +22,8 @@ import type {
   UsageStats,
   Usuario,
   CategoriaApuesta,
+  CompartirCuponResponse,
+  ImportarCuponResponse,
 } from "../types";
 
 // ---- Auth (HU-01, HU-02, HU-03) ----
@@ -113,6 +115,14 @@ export const combinadasApi = {
     importe_por_combinacion?: number;
     sistema_k?: number;
   }) => api.post<CombinadaCalcularOut>("/combinadas/calcular", data).then((r) => r.data),
+};
+
+// ---- Cupones Compartidos ----
+export const cuponesApi = {
+  compartir: (data: { tipo_cupon: TipoCombinada; selecciones: SeleccionCombinadaIn[] }) =>
+    api.post<CompartirCuponResponse>("/cupones/compartir", data).then((r) => r.data),
+  importar: (codigo: string) =>
+    api.get<ImportarCuponResponse>(`/cupones/${codigo}`).then((r) => r.data),
 };
 
 // ---- Boletos y cartera ----

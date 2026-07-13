@@ -268,3 +268,26 @@ export interface Cartera {
   saldo: number;
   movimientos: MovimientoCartera[];
 }
+
+// ---- Cupones Compartidos ----
+export interface CompartirCuponResponse {
+  codigo: string;
+  expira_en: string;
+}
+
+export interface ImportarCuponResponse {
+  codigo: string;
+  tipo_cupon: TipoCombinada;
+  valido: boolean;
+  motivo_invalidez?: string;
+  selecciones: {
+    evento_id: number;
+    mercado_id: CategoriaApuesta;
+    seleccion: string;
+    cuota_al_compartir: number;
+    partido_label: string;
+    mercado_label: string;
+    seleccion_label: string;
+  }[];
+}
+
