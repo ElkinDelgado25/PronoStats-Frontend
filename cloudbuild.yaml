@@ -1,0 +1,20 @@
+# Cloud Build: VITE_* se embebe en el JS en compile time.
+# En Cloud Run la variable de entorno del servicio NO alcanza.
+substitutions:
+  _VITE_API_URL: https://pronostats-backend.onrender.com
+  _VITE_AUTH_DISABLED: "false"
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --build-arg
+      - VITE_API_URL=${_VITE_API_URL}
+      - --build-arg
+      - VITE_AUTH_DISABLED=${_VITE_AUTH_DISABLED}
+      - -t
+      - ${_IMAGE}
+      - .
+
+images:
+  - ${_IMAGE}

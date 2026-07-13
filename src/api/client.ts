@@ -1,9 +1,10 @@
 import axios from "axios";
 
-// En DEV el default /api pasa por el proxy de Vite (misma origin → cookie OK).
+// En produccion VITE_API_URL debe venir del build (Cloud Run --build-arg).
+// Sin eso el front quedaria apuntando a localhost y se veria vacio/negro.
 const baseURL =
   import.meta.env.VITE_API_URL ??
-  (import.meta.env.DEV ? "/api" : "http://127.0.0.1:8000");
+  (import.meta.env.DEV ? "/api" : "https://pronostats-backend.onrender.com");
 
 export const api = axios.create({
   baseURL,

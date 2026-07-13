@@ -5,8 +5,10 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-ARG VITE_API_URL
+ARG VITE_API_URL=https://pronostats-backend.onrender.com
+ARG VITE_AUTH_DISABLED=false
 ENV VITE_API_URL=${VITE_API_URL}
+ENV VITE_AUTH_DISABLED=${VITE_AUTH_DISABLED}
 
 COPY . .
 RUN npm run build
