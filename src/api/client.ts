@@ -1,6 +1,9 @@
 import axios from "axios";
 
-const baseURL = import.meta.env.VITE_API_URL ?? "http://localhost:8000";
+// En DEV el default /api pasa por el proxy de Vite (misma origin → cookie OK).
+const baseURL =
+  import.meta.env.VITE_API_URL ??
+  (import.meta.env.DEV ? "/api" : "http://127.0.0.1:8000");
 
 export const api = axios.create({
   baseURL,

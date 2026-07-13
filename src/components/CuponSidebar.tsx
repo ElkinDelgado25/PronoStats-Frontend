@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { boletosApi, combinadasApi } from "../api/endpoints";
 import { extractError } from "../api/client";
@@ -17,15 +17,20 @@ const TIPO_LABEL: Record<TipoCombinada, string> = {
   sistema: "Sistema",
 };
 
+type PanelMode = "armar" | "consultar";
+
 export default function CuponSidebar() {
   const { sesionActiva } = useAuth();
   const { legs, removeLeg, clearLegs, panelOpen, setPanelOpen } = useCupon();
+  const [mode, setMode] = useState<PanelMode>("armar");
   const [tipo, setTipo] = useState<TipoCombinada>("multiple");
   const [importe, setImporte] = useState("10");
   const [sistemaK, setSistemaK] = useState("2");
   const [resultado, setResultado] = useState<CombinadaCalcularOut | null>(null);
-  const [boletoCreado, setBoletoCreado] = useState<Boleto | null>(null);
+  const [boletoVista, setBoletoVista] = useState<Boleto | null>(null);
+  const [codigoConsulta, setCodigoConsulta] = useState("");
   const [loading, setLoading] = useState(false);
+  const [consultando, setConsultando] = useState(false);
   const [error, setError] = useState("");
   const [mensajeOk, setMensajeOk] = useState("");
   const prevLegCount = useRef(legs.length);
@@ -34,7 +39,8 @@ export default function CuponSidebar() {
   useEffect(() => {
     if (legs.length > prevLegCount.current) {
       setPanelOpen(true);
-      setBoletoCreado(null);
+      setMode("armar");
+      setBoletoVista(null);
       setMensajeOk("");
     }
     prevLegCount.current = legs.length;
@@ -101,7 +107,7 @@ export default function CuponSidebar() {
         saveGuestBoletoId(boleto.uuid);
       }
       clearLegs();
-      setBoletoCreado(boleto);
+      setBoletoVista(boleto);
       setMensajeOk(
         boleto.mensaje ||
           (boleto.pagado
@@ -116,10 +122,39 @@ export default function CuponSidebar() {
     }
   }
 
+  async function consultarRapido(e?: FormEvent) {
+    e?.preventDefault();
+    const ticket = codigoConsulta.trim();
+    if (!ticket) {
+      setError("Ingresa el codigo PRN-XXXXXXXX o el UUID.");
+      return;
+    }
+    setConsultando(true);
+    setError("");
+    setMensajeOk("");
+    try {
+      const boleto = await boletosApi.consult(ticket);
+      setBoletoVista(boleto);
+      setMensajeOk(
+        boleto.mensaje_estado ||
+          `Consulta OK: ${boleto.codigo_pronostico ?? ticket}`,
+      );
+      saveGuestBoletoId(boleto.uuid);
+      setPanelOpen(true);
+    } catch (err) {
+      setError(extractError(err, "Pronostico no encontrado"));
+      setBoletoVista(null);
+    } finally {
+      setConsultando(false);
+    }
+  }
+
   function nuevoCupon() {
-    setBoletoCreado(null);
+    setBoletoVista(null);
     setMensajeOk("");
     setError("");
+    setCodigoConsulta("");
+    setMode("armar");
   }
 
   if (!expanded) {
@@ -154,7 +189,7 @@ export default function CuponSidebar() {
         >
           <span className="cupon-sidebar-title">
             CUPON
-            {legs.length > 0 && (
+            {legs.length > 0 && !boletoVista && (
               <span className="cupon-sidebar-badge">{legs.length}</span>
             )}
           </span>
@@ -162,27 +197,27 @@ export default function CuponSidebar() {
             −
           </span>
         </button>
-        {legs.length > 0 && !boletoCreado && (
+        {legs.length > 0 && !boletoVista && (
           <button type="button" className="cupon-sidebar-clear" onClick={clearLegs}>
             Limpiar
           </button>
         )}
-        {boletoCreado && (
+        {boletoVista && (
           <button type="button" className="cupon-sidebar-clear" onClick={nuevoCupon}>
             Nuevo
           </button>
         )}
       </header>
 
-      {boletoCreado ? (
+      {boletoVista ? (
         <div className="cupon-sidebar-scroll">
           <div className="cupon-sidebar-result">
             {mensajeOk && (
-              <div className={`alert ${boletoCreado.pagado ? "success" : "warn"}`}>
+              <div className={`alert ${boletoVista.pagado ? "success" : "warn"}`}>
                 {mensajeOk}
               </div>
             )}
-            {!boletoCreado.pagado && (
+            {!boletoVista.pagado && (
               <p className="muted cupon-sidebar-unpaid-hint">
                 Estado <strong>Pendiente</strong> (solo codigo, no pagado).{" "}
                 {sesionActiva ? (
@@ -198,16 +233,16 @@ export default function CuponSidebar() {
                 )}
               </p>
             )}
-            <PronosticoSlip boleto={boletoCreado} showUuid />
+            <PronosticoSlip boleto={boletoVista} showUuid />
             <div className="cupon-sidebar-result-actions">
               <Link
                 className="cupon-sidebar-cta"
-                to={`/pronostico/${boletoCreado.uuid}`}
+                to={`/pronostico/${boletoVista.uuid}`}
               >
                 Ver detalle
               </Link>
               <button type="button" className="secondary" onClick={nuevoCupon}>
-                Armar otro cupon
+                Armar / consultar otro
               </button>
             </div>
           </div>
@@ -215,105 +250,171 @@ export default function CuponSidebar() {
       ) : (
         <>
           <div className="cupon-sidebar-tabs" role="tablist">
-            {(["individual", "multiple", "sistema"] as TipoCombinada[]).map((t) => (
-              <button
-                key={t}
-                type="button"
-                role="tab"
-                aria-selected={tipo === t}
-                className={tipo === t ? "active" : ""}
-                onClick={() => setTipo(t)}
-              >
-                {TIPO_LABEL[t]}
-              </button>
-            ))}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "armar"}
+              className={mode === "armar" ? "active" : ""}
+              onClick={() => {
+                setMode("armar");
+                setError("");
+              }}
+            >
+              Armar
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "consultar"}
+              className={mode === "consultar" ? "active" : ""}
+              onClick={() => {
+                setMode("consultar");
+                setError("");
+              }}
+            >
+              Consultar
+            </button>
           </div>
 
-          <div className="cupon-sidebar-scroll">
-            <div className="cupon-sidebar-body">
-              {legs.length === 0 ? (
-                <p className="cupon-sidebar-empty">
-                  Tu cupon esta vacio. Elige una opcion en un partido para agregarla
-                  aqui.
-                </p>
-              ) : (
-                <ul className="cupon-sidebar-legs">
-                  {legs.map((leg) => (
-                    <li key={leg.key} className="cupon-sidebar-leg">
-                      <button
-                        type="button"
-                        className="cupon-sidebar-leg-remove"
-                        onClick={() => removeLeg(leg.key)}
-                        aria-label="Quitar seleccion"
-                      >
-                        ×
-                      </button>
-                      <div className="cupon-sidebar-leg-text">
-                        <span className="cupon-sidebar-leg-match">
-                          {leg.label.split(" — ")[0]}
-                        </span>
-                        <span className="cupon-sidebar-leg-pick">
-                          {leg.label.split(" — ")[1] ?? leg.label}
-                        </span>
-                      </div>
-                      <span className="cupon-sidebar-leg-odds">
-                        {formatCuota(leg.probabilidad)}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-
-            {legs.length > 0 && (
-              <div className="cupon-sidebar-form">
-                {tipo === "sistema" && (
-                  <label className="cupon-sidebar-stake">
-                    Sistema k
+          {mode === "consultar" ? (
+            <>
+              <div className="cupon-sidebar-scroll">
+                <form className="cupon-consulta-form" onSubmit={consultarRapido}>
+                  <p className="muted cupon-consulta-help">
+                    Pega tu codigo <strong>PRN-XXXXXXXX</strong> o el UUID del
+                    pronostico. El resultado se muestra aqui en el cupon.
+                  </p>
+                  <label className="cupon-sidebar-stake cupon-consulta-label">
+                    Codigo
                     <input
-                      type="number"
-                      min={2}
-                      max={legs.length}
-                      value={sistemaK}
-                      onChange={(e) => setSistemaK(e.target.value)}
+                      type="text"
+                      value={codigoConsulta}
+                      onChange={(e) => setCodigoConsulta(e.target.value)}
+                      placeholder="PRN-A1B2C3D4"
+                      autoComplete="off"
+                      spellCheck={false}
                     />
                   </label>
-                )}
-                <label className="cupon-sidebar-stake">
-                  {etiquetaImporte(tipo)}
-                  <input
-                    type="number"
-                    min="1"
-                    step="0.5"
-                    value={importe}
-                    onChange={(e) => setImporte(e.target.value)}
-                  />
-                </label>
-
-                <CuponTotals
-                  tipo={tipo}
-                  importe={importeNum}
-                  numLegs={legs.length}
-                  sistemaK={Number(sistemaK) || 2}
-                  resultado={resultado}
-                />
-
-                {error && <div className="alert error">{error}</div>}
+                  {error && <div className="alert error">{error}</div>}
+                </form>
               </div>
-            )}
-          </div>
+              <footer className="cupon-sidebar-footer">
+                <button
+                  type="button"
+                  className="cupon-sidebar-cta"
+                  onClick={() => void consultarRapido()}
+                  disabled={consultando}
+                >
+                  {consultando ? "Consultando..." : "Consulta rapida"}
+                </button>
+              </footer>
+            </>
+          ) : (
+            <>
+              {mode === "armar" && (
+                <div className="cupon-sidebar-tabs cupon-tipo-tabs" role="tablist">
+                  {(["individual", "multiple", "sistema"] as TipoCombinada[]).map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="tab"
+                      aria-selected={tipo === t}
+                      className={tipo === t ? "active" : ""}
+                      onClick={() => setTipo(t)}
+                    >
+                      {TIPO_LABEL[t]}
+                    </button>
+                  ))}
+                </div>
+              )}
 
-          {legs.length > 0 && (
-            <footer className="cupon-sidebar-footer">
-              <button
-                type="button"
-                className="cupon-sidebar-cta"
-                onClick={generarPronostico}
-                disabled={loading}
-              >
-                {loading ? "Generando..." : "Generar pronostico"}
-              </button>
-            </footer>
+              <div className="cupon-sidebar-scroll">
+                <div className="cupon-sidebar-body">
+                  {legs.length === 0 ? (
+                    <p className="cupon-sidebar-empty">
+                      Tu cupon esta vacio. Elige una opcion en un partido, o usa la
+                      pestana <strong>Consultar</strong> para ver un codigo.
+                    </p>
+                  ) : (
+                    <ul className="cupon-sidebar-legs">
+                      {legs.map((leg) => (
+                        <li key={leg.key} className="cupon-sidebar-leg">
+                          <button
+                            type="button"
+                            className="cupon-sidebar-leg-remove"
+                            onClick={() => removeLeg(leg.key)}
+                            aria-label="Quitar seleccion"
+                          >
+                            ×
+                          </button>
+                          <div className="cupon-sidebar-leg-text">
+                            <span className="cupon-sidebar-leg-match">
+                              {leg.label.split(" — ")[0]}
+                            </span>
+                            <span className="cupon-sidebar-leg-pick">
+                              {leg.label.split(" — ")[1] ?? leg.label}
+                            </span>
+                          </div>
+                          <span className="cupon-sidebar-leg-odds">
+                            {formatCuota(leg.probabilidad)}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                {legs.length > 0 && (
+                  <div className="cupon-sidebar-form">
+                    {tipo === "sistema" && (
+                      <label className="cupon-sidebar-stake">
+                        Sistema k
+                        <input
+                          type="number"
+                          min={2}
+                          max={legs.length}
+                          value={sistemaK}
+                          onChange={(e) => setSistemaK(e.target.value)}
+                        />
+                      </label>
+                    )}
+                    <label className="cupon-sidebar-stake">
+                      {etiquetaImporte(tipo)}
+                      <input
+                        type="number"
+                        min="1"
+                        step="0.5"
+                        value={importe}
+                        onChange={(e) => setImporte(e.target.value)}
+                      />
+                    </label>
+
+                    <CuponTotals
+                      tipo={tipo}
+                      importe={importeNum}
+                      numLegs={legs.length}
+                      sistemaK={Number(sistemaK) || 2}
+                      resultado={resultado}
+                    />
+
+                    {error && <div className="alert error">{error}</div>}
+                  </div>
+                )}
+              </div>
+
+              {legs.length > 0 && (
+                <footer className="cupon-sidebar-footer">
+                  <button
+                    type="button"
+                    className="cupon-sidebar-cta"
+                    onClick={generarPronostico}
+                    disabled={loading}
+                  >
+                    {loading ? "Generando..." : "Generar pronostico"}
+                  </button>
+                </footer>
+              )}
+            </>
           )}
         </>
       )}
