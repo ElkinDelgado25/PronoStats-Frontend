@@ -1,7 +1,7 @@
 # Cloud Build: VITE_* se embebe en el JS en compile time.
-# En Cloud Run la variable de entorno del servicio NO alcanza.
+# Usar /api (proxy nginx) para que la cookie HttpOnly sea same-origin.
 substitutions:
-  _VITE_API_URL: https://pronostats-backend.onrender.com
+  _VITE_API_URL: /api
   _VITE_AUTH_DISABLED: "false"
 
 steps:
