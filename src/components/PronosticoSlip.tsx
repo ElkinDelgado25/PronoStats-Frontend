@@ -140,7 +140,13 @@ export default function PronosticoSlip({ boleto, showUuid = true }: PronosticoSl
           <span className="muted">Valor total</span>
           <strong>${boleto.valor_total.toFixed(2)}</strong>
         </div>
-        {boleto.cuota_combinada != null && tipo !== "individual" && (
+        {boleto.cuota_combinada != null && tipo === "multiple" && (
+          <div className="pronostico-slip-row">
+            <span className="muted">Suma de cuotas</span>
+            <strong>{boleto.cuota_combinada.toFixed(2)}</strong>
+          </div>
+        )}
+        {boleto.cuota_combinada != null && tipo === "sistema" && (
           <div className="pronostico-slip-row">
             <span className="muted">Cuota combinada</span>
             <strong>{boleto.cuota_combinada.toFixed(2)}</strong>

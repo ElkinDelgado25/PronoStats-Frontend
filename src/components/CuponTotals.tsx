@@ -11,12 +11,16 @@ interface Props {
 
 export default function CuponTotals({ tipo, importe, numLegs, sistemaK, resultado }: Props) {
   const neto = resultado ? beneficioNeto(resultado) : 0;
+  const mostrarDesglose =
+    resultado != null &&
+    resultado.selecciones.length > 0 &&
+    (tipo === "individual" || tipo === "multiple");
 
   return (
     <div className="cupon-totals-block">
       <p className="cupon-totals-help">{ayudaTipoApuesta(tipo, numLegs, sistemaK)}</p>
 
-      {tipo === "individual" && resultado && resultado.selecciones.length > 0 && (
+      {mostrarDesglose && (
         <ul className="cupon-totals-singles">
           {resultado.selecciones.map((sel) => (
             <li key={`${sel.partido_id}-${sel.categoria}-${sel.seleccion}`}>
@@ -31,9 +35,9 @@ export default function CuponTotals({ tipo, importe, numLegs, sistemaK, resultad
       )}
 
       <div className="cupon-sidebar-totals">
-        {resultado?.cuota_combinada != null && (
+        {resultado?.cuota_combinada != null && tipo === "multiple" && (
           <div className="cupon-sidebar-row">
-            <span className="muted">Cuota combinada</span>
+            <span className="muted">Suma de cuotas</span>
             <strong>{resultado.cuota_combinada.toFixed(2)}</strong>
           </div>
         )}

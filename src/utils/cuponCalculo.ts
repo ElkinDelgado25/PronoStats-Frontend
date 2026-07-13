@@ -10,10 +10,10 @@ export function etiquetaImporte(tipo: TipoCombinada): string {
 /** Texto corto que explica como se calcula el pago y la ganancia. */
 export function ayudaTipoApuesta(tipo: TipoCombinada, numLegs: number, sistemaK?: number): string {
   if (tipo === "individual") {
-    return `Apuestas simples: pagas el mismo monto en cada una de las ${numLegs} selecciones. Ganas por cada acierto.`;
+    return `Apuestas simples: pagas el mismo monto en cada una de las ${numLegs} selecciones. Retorno = suma de (apuesta x cuota).`;
   }
   if (tipo === "multiple") {
-    return "Combinada: un solo pago. Todas deben acertar. Retorno = apuesta x cuota total.";
+    return "Combinada: un solo pago. Todas deben acertar. Retorno = suma de (apuesta x cuota) de cada seleccion.";
   }
   const k = sistemaK ?? 2;
   return `Sistema ${k} de ${numLegs}: pagas por cada sub-combinacion. Ganas por cada grupo de ${k} que acierte.`;
