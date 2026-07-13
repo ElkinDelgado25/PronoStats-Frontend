@@ -2842,6 +2842,306 @@ th {
   margin: 0;
 }
 
+/* ── Toggle CUPÓN / HISTORIAL ──────────────────────────────────── */
+.cupon-vista-toggle {
+  display: flex;
+  gap: 0;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cupon-vista-toggle button {
+  background: transparent;
+  border: none;
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.6rem;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  letter-spacing: 0.02em;
+  border-radius: 0;
+  text-transform: uppercase;
+}
+
+.cupon-vista-toggle button.active {
+  background: var(--primary);
+  color: #06120b;
+}
+
+.cupon-vista-toggle button:not(.active):hover {
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  color: var(--text);
+}
+
+/* ── Historial sidebar: filtros ────────────────────────────────── */
+.historial-sidebar-filters {
+  padding: 0.65rem 0.75rem 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.65rem;
+  flex-shrink: 0;
+}
+
+.historial-sidebar-chips {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.historial-chip {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s, border-color 0.15s;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.historial-chip.active {
+  background: var(--primary);
+  color: #06120b;
+  border-color: var(--primary);
+}
+
+.historial-chip:not(.active):hover {
+  border-color: var(--primary);
+  color: var(--text);
+}
+
+.historial-sidebar-dates {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.historial-date-label {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+  flex: 1;
+}
+
+.historial-date-label input[type="date"] {
+  flex: 1;
+  font-size: 0.72rem;
+  padding: 0.22rem 0.4rem;
+  min-width: 0;
+}
+
+.historial-date-clear {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 0 0.2rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.historial-date-clear:hover {
+  color: var(--danger);
+}
+
+/* ── Historial sidebar: lista de boletos ───────────────────────── */
+.historial-sidebar-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.historial-sidebar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.historial-sidebar-item {
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  transition: background 0.1s;
+}
+
+.historial-sidebar-item:hover {
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+}
+
+.historial-sidebar-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.historial-sidebar-item-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.historial-sidebar-item-date {
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.historial-sidebar-item-link {
+  color: var(--text-dim);
+  font-size: 0.85rem;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: color 0.15s;
+}
+
+.historial-sidebar-item-link:hover {
+  color: var(--primary);
+}
+
+.historial-sidebar-item-picks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.historial-sidebar-item-pick {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  display: flex;
+  gap: 0.35rem;
+  align-items: baseline;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historial-sidebar-item-sel {
+  font-weight: 700;
+  color: var(--text);
+  flex-shrink: 0;
+}
+
+.historial-sidebar-item-footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 0.25rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.4rem;
+  margin-top: 0.15rem;
+}
+
+.historial-sidebar-item-stake,
+.historial-sidebar-item-odds,
+.historial-sidebar-item-ganancia {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.72rem;
+  gap: 0.1rem;
+}
+
+.historial-sidebar-item-stake strong,
+.historial-sidebar-item-odds strong,
+.historial-sidebar-item-ganancia strong {
+  font-size: 0.82rem;
+}
+
+.historial-ganancia-positiva {
+  color: var(--primary);
+}
+
+.historial-ganancia-negativa {
+  color: var(--danger);
+}
+
+/* ── Estado badge (compacto para el sidebar) ───────────────────── */
+.historial-estado-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 0.18rem 0.45rem;
+  border-radius: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.historial-estado-badge.pendiente {
+  background: color-mix(in srgb, var(--warning) 22%, transparent);
+  color: var(--warning);
+}
+
+.historial-estado-badge.pagado {
+  background: color-mix(in srgb, var(--primary) 22%, transparent);
+  color: var(--primary);
+}
+
+.historial-estado-badge.ganado {
+  background: color-mix(in srgb, #22c55e 22%, transparent);
+  color: #22c55e;
+}
+
+.historial-estado-badge.perdido {
+  background: color-mix(in srgb, var(--danger) 22%, transparent);
+  color: var(--danger);
+}
+
+.historial-estado-badge.cancelado {
+  background: color-mix(in srgb, var(--text-dim) 22%, transparent);
+  color: var(--text-dim);
+}
+
+/* ── Estado vacío historial ────────────────────────────────────── */
+.historial-sidebar-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  color: var(--text-dim);
+  font-size: 0.85rem;
+}
+
+.historial-sidebar-empty p {
+  margin: 0;
+}
+
+.historial-sidebar-empty-icon {
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+/* ── Cargar más ────────────────────────────────────────────────── */
+.historial-sidebar-load-more {
+  padding: 0.75rem;
+  display: flex;
+  justify-content: center;
+}
+
+.historial-sidebar-load-more button {
+  font-size: 0.8rem;
+  padding: 0.4rem 1rem;
+}
+
 .historial-filtros {
   display: flex;
   flex-wrap: wrap;

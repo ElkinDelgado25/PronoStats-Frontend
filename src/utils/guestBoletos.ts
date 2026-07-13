@@ -29,7 +29,7 @@ export function clearGuestBoletoIds(): void {
  * - pagado: ya debitado (en juego o ganado)
  * - perdido / cancelado
  */
-export type EstadoHistorial = "pendiente" | "pagado" | "perdido" | "cancelado";
+export type EstadoHistorial = "pendiente" | "pagado" | "ganado" | "perdido" | "cancelado";
 
 export function estadoHistorial(boleto: {
   pagado?: boolean;
@@ -37,13 +37,15 @@ export function estadoHistorial(boleto: {
 }): EstadoHistorial {
   if (boleto.estado === "cancelado") return "cancelado";
   if (boleto.estado === "perdido") return "perdido";
+  if (boleto.estado === "ganado") return "ganado";
   if (boleto.pagado === false) return "pendiente";
   return "pagado";
 }
 
 export const ESTADO_HISTORIAL_LABEL: Record<EstadoHistorial, string> = {
   pendiente: "Pendiente",
-  pagado: "Pagado",
+  pagado: "En juego",
+  ganado: "Ganado",
   perdido: "Perdido",
   cancelado: "Cancelado",
 };
