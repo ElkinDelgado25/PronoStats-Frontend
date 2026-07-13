@@ -319,16 +319,17 @@ export default function CuponSidebar() {
     setSharedCode("");
   }, [legs]);
 
+  // Al agregar selecciones no abrimos el panel (especialmente en movil).
+  // Solo reseteamos la vista de resultado si el cupon ya esta abierto.
   useEffect(() => {
-    if (legs.length > prevLegCount.current) {
-      setPanelOpen(true);
+    if (legs.length > prevLegCount.current && panelOpen) {
       setVista("cupon");
       setMode("armar");
       setBoletoVista(null);
       setMensajeOk("");
     }
     prevLegCount.current = legs.length;
-  }, [legs.length, setPanelOpen]);
+  }, [legs.length, panelOpen]);
 
   useEffect(() => {
     if (legs.length === 0) {

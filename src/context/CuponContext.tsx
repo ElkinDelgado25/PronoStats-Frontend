@@ -119,7 +119,8 @@ export function getIncompatibilityReason(
 
 export function CuponProvider({ children }: { children: ReactNode }) {
   const [legs, setLegs] = useState<CuponLegDraft[]>(() => loadLegs());
-  const [panelOpen, setPanelOpen] = useState(() => loadLegs().length > 0);
+  // No abrir solo por tener selecciones: en movil el usuario abre el cupon cuando quiere.
+  const [panelOpen, setPanelOpen] = useState(false);
 
   const persist = useCallback((next: CuponLegDraft[]) => {
     setLegs(next);
@@ -163,7 +164,6 @@ export function CuponProvider({ children }: { children: ReactNode }) {
         saveLegs(next);
         return next;
       });
-      setPanelOpen(true);
     },
     [],
   );
@@ -190,7 +190,6 @@ export function CuponProvider({ children }: { children: ReactNode }) {
           const clean = prev.filter((l) => !(l.partido_id === leg.partido_id && l.categoria === leg.categoria));
           const next = [...clean, { ...leg, key }];
           saveLegs(next);
-          setPanelOpen(true);
           return next;
         }
       });
