@@ -2633,6 +2633,18 @@ th {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
 }
 
+.cupon-floating-trigger.has-items {
+  background: var(--primary);
+  color: #06120b;
+  border-color: transparent;
+  font-weight: 800;
+}
+
+.cupon-floating-trigger.has-items .cupon-floating-trigger-badge {
+  background: #06120b;
+  color: var(--primary);
+}
+
 .cupon-floating-trigger-label {
   font-weight: 800;
   font-size: 0.85rem;

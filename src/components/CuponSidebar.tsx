@@ -313,6 +313,7 @@ export default function CuponSidebar() {
   const [importing, setImporting] = useState(false);
   const [sharedCode, setSharedCode] = useState("");
   const [sharing, setSharing] = useState(false);
+  const [pagando, setPagando] = useState(false);
   const prevLegCount = useRef(legs.length);
 
   useEffect(() => {
@@ -422,6 +423,7 @@ export default function CuponSidebar() {
     try {
       const boleto = await boletosApi.consult(ticket);
       setVista("cupon");
+      setMode("armar");
       setBoletoVista(boleto);
       setMensajeOk(
         boleto.mensaje_estado ||
@@ -434,6 +436,26 @@ export default function CuponSidebar() {
       setBoletoVista(null);
     } finally {
       setConsultando(false);
+    }
+  }
+
+  async function pagarBoletoVista() {
+    if (!boletoVista || boletoVista.pagado) return;
+    if (!sesionActiva) {
+      setError("Inicia sesion para pagar este pronostico.");
+      return;
+    }
+    setPagando(true);
+    setError("");
+    setMensajeOk("");
+    try {
+      const updated = await boletosApi.pay(boletoVista.uuid);
+      setBoletoVista(updated);
+      setMensajeOk(updated.mensaje || "Pronostico pagado. Ya participa por el premio.");
+    } catch (err) {
+      setError(extractError(err, "No se pudo pagar el pronostico"));
+    } finally {
+      setPagando(false);
     }
   }
 
@@ -536,17 +558,29 @@ export default function CuponSidebar() {
   }
 
   if (!expanded) {
+    const tieneResultado = Boolean(boletoVista);
+    const label = tieneResultado
+      ? "Ver apuesta"
+      : legs.length > 0
+        ? "Completar apuesta"
+        : "CUPON";
     return (
       <button
         type="button"
-        className="cupon-floating-trigger"
+        className={`cupon-floating-trigger${legs.length > 0 || tieneResultado ? " has-items" : ""}`}
         onClick={() => setPanelOpen(true)}
-        aria-label={`Abrir cupon${legs.length ? `, ${legs.length} selecciones` : ""}`}
+        aria-label={
+          tieneResultado
+            ? "Abrir detalle de la apuesta consultada"
+            : `Abrir cupon${legs.length ? `, ${legs.length} selecciones` : ""}`
+        }
         aria-expanded={false}
       >
-        <span className="cupon-floating-trigger-label">CUPON</span>
-        {legs.length > 0 && (
-          <span className="cupon-floating-trigger-badge">{legs.length}</span>
+        <span className="cupon-floating-trigger-label">{label}</span>
+        {(legs.length > 0 || tieneResultado) && (
+          <span className="cupon-floating-trigger-badge">
+            {tieneResultado && legs.length === 0 ? "!" : legs.length}
+          </span>
         )}
       </button>
     );
@@ -634,7 +668,7 @@ export default function CuponSidebar() {
                     Estado <strong>Pendiente</strong> (solo codigo, no pagado).{" "}
                     {sesionActiva ? (
                       <>
-                        Pagalo desde <Link to="/history">Historial</Link> o recarga en{" "}
+                        Puedes pagarlo aqui o desde <Link to="/history">Historial</Link> /{" "}
                         <Link to="/cartera">Cartera</Link>.
                       </>
                     ) : (
@@ -645,8 +679,19 @@ export default function CuponSidebar() {
                     )}
                   </p>
                 )}
+                {error && <div className="alert error">{error}</div>}
                 <PronosticoSlip boleto={boletoVista} showUuid />
                 <div className="cupon-sidebar-result-actions">
+                  {!boletoVista.pagado && sesionActiva && (
+                    <button
+                      type="button"
+                      className="cupon-sidebar-cta"
+                      onClick={() => void pagarBoletoVista()}
+                      disabled={pagando}
+                    >
+                      {pagando ? "Pagando..." : "Pagar ahora"}
+                    </button>
+                  )}
                   <Link
                     className="cupon-sidebar-cta"
                     to={`/pronostico/${boletoVista.uuid}`}

@@ -3,15 +3,18 @@ import { Link, useParams } from "react-router-dom";
 import PronosticoSlip from "../components/PronosticoSlip";
 import { boletosApi } from "../api/endpoints";
 import { extractError } from "../api/client";
+import { useAuth } from "../context/AuthContext";
 import { codigoPronostico } from "../components/PronosticoSlip";
 import type { Boleto } from "../types";
 
 /** Vista del pronostico generado a partir del UUID del boleto. */
 export default function PronosticoPage() {
   const { uuid } = useParams();
+  const { sesionActiva } = useAuth();
   const [boleto, setBoleto] = useState<Boleto | null>(null);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
+  const [pagando, setPagando] = useState(false);
 
   useEffect(() => {
     if (!uuid) {
@@ -26,8 +29,26 @@ export default function PronosticoPage() {
       .finally(() => setLoading(false));
   }, [uuid]);
 
+  async function pagar() {
+    if (!boleto || boleto.pagado) return;
+    if (!sesionActiva) {
+      setError("Inicia sesion para pagar este pronostico.");
+      return;
+    }
+    setPagando(true);
+    setError("");
+    try {
+      const updated = await boletosApi.pay(boleto.uuid);
+      setBoleto(updated);
+    } catch (err) {
+      setError(extractError(err, "No se pudo pagar el pronostico"));
+    } finally {
+      setPagando(false);
+    }
+  }
+
   if (loading) return <div className="container center-note">Cargando pronostico...</div>;
-  if (error) {
+  if (error && !boleto) {
     return (
       <div className="container">
         <div className="alert error">{error}</div>
@@ -47,10 +68,22 @@ export default function PronosticoPage() {
         Este es el comprobante de lo que elegiste. Guarda el codigo o el UUID para consultar si
         ganaste o perdiste.
       </p>
+      {error && <div className="alert error">{error}</div>}
       <div className="pronostico-page-layout">
         <PronosticoSlip boleto={boleto} />
         <div className="pronostico-page-actions card">
           <h3>Acciones</h3>
+          {!boleto.pagado && (
+            sesionActiva ? (
+              <button type="button" onClick={() => void pagar()} disabled={pagando}>
+                {pagando ? "Pagando..." : "Pagar ahora"}
+              </button>
+            ) : (
+              <Link to="/login" className="button-link">
+                Inicia sesion para pagar
+              </Link>
+            )
+          )}
           <Link to={`/consulta-boleto?uuid=${boleto.uuid}`} className="mock-link">
             Consultar resultado
           </Link>

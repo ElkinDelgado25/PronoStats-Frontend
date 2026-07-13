@@ -199,7 +199,6 @@ export function CuponProvider({ children }: { children: ReactNode }) {
 
   const clearLegs = useCallback(() => {
     persist([]);
-    setPanelOpen(false);
   }, [persist]);
 
   const value = useMemo(
