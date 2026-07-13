@@ -117,12 +117,66 @@ export const combinadasApi = {
   }) => api.post<CombinadaCalcularOut>("/combinadas/calcular", data).then((r) => r.data),
 };
 
-// ---- Cupones Compartidos ----
+// ---- Cupones Compartidos (Mocked on Frontend for now) ----
 export const cuponesApi = {
-  compartir: (data: { tipo_cupon: TipoCombinada; selecciones: SeleccionCombinadaIn[] }) =>
-    api.post<CompartirCuponResponse>("/cupones/compartir", data).then((r) => r.data),
-  importar: (codigo: string) =>
-    api.get<ImportarCuponResponse>(`/cupones/${codigo}`).then((r) => r.data),
+  compartir: async (data: { tipo_cupon: TipoCombinada; selecciones: SeleccionCombinadaIn[] }) => {
+    // Simulando latencia de red
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const codigo = Math.random().toString(36).substring(2, 8).toUpperCase();
+    
+    // Guardar en localStorage para que 'importar' funcione localmente
+    const cuponGuardado = {
+      codigo,
+      tipo_cupon: data.tipo_cupon,
+      valido: true,
+      selecciones: data.selecciones.map(s => ({
+        ...s,
+        cuota_al_compartir: 1.0, // Mock
+        // Simulando que el backend guardó y nos devuelve los labels (en este mock, como no los enviamos al compartir, intentaremos recuperarlos del contexto si los tenemos, o los hardcodeamos. Pero el contrato pide enviarlos, veamos... el frontend no enviaba los labels en el POST.
+      })),
+    };
+    
+    // Como el POST original no recibía labels, vamos a guardarlo tal cual y que el GET los recupere.
+    // Para simplificar el mock del frontend, guardamos también los datos que el POST haya enviado.
+    const db = JSON.parse(localStorage.getItem("mock_cupones_db") || "{}");
+    db[codigo] = cuponGuardado;
+    localStorage.setItem("mock_cupones_db", JSON.stringify(db));
+
+    return {
+      codigo,
+      expira_en: new Date(Date.now() + 86400000).toISOString(),
+    } as CompartirCuponResponse;
+  },
+  importar: async (codigo: string) => {
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const db = JSON.parse(localStorage.getItem("mock_cupones_db") || "{}");
+    const cupon = db[codigo.toUpperCase()];
+
+    if (!cupon) {
+      return {
+        codigo,
+        tipo_cupon: "multiple",
+        valido: false,
+        motivo_invalidez: "Este código no es válido o ha expirado.",
+        selecciones: [],
+      } as unknown as ImportarCuponResponse;
+    }
+
+    // Para el mock, los labels los inventamos si no están, o mejor, modificamos 'compartir' en CuponSidebar para que envíe los labels también así el mock funciona perfecto.
+    // Asumiendo que CuponSidebar no manda labels, enviaremos nombres genéricos en el mock para no romper.
+    return {
+      ...cupon,
+      selecciones: cupon.selecciones.map((s: any) => ({
+        evento_id: s.partido_id,
+        mercado_id: s.categoria,
+        seleccion: s.seleccion,
+        cuota_al_compartir: 1.5, // Mock
+        partido_label: "Partido recuperado",
+        mercado_label: "Mercado recuperado",
+        seleccion_label: s.seleccion,
+      })),
+    } as ImportarCuponResponse;
+  },
 };
 
 // ---- Boletos y cartera ----

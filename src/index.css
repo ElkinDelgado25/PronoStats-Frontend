@@ -366,6 +366,8 @@ h1, h2, h3 {
 
 .cupon-import-form button {
   white-space: nowrap;
+  width: auto;
+  flex: 0 0 auto;
 }
 
 .cupon-share-box {
