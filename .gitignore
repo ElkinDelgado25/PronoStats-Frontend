@@ -1,0 +1,11 @@
+node_modules/
+dist/
+dist-ssr/
+*.local
+.env
+
+# Editores / SO
+.idea/
+.vscode/
+.DS_Store
+*.log
