@@ -228,9 +228,9 @@ export default function Home() {
             Pronosticos deportivos con datos reales.
           </p>
           <p className="muted" style={{ margin: "0.25rem 0 0" }}>
-            Estadisticas historicas · IA para analisis · Cobertura de ligas americanas
+            Cambio de probabilidades en tiempo real, basado en datos de partidos y ligas.
           </p>
-          <p style={{ marginTop: "0.5rem" }}>Explora todos los pronosticos sin registrarte.</p>
+          <p style={{ marginTop: "0.5rem" }}>Verifica si puedes apostar.</p>
         </div>
 
         <div className="home-searchbar">
