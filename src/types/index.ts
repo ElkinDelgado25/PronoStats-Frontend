@@ -260,6 +260,7 @@ export interface MovimientoCartera {
   saldo_despues: number;
   descripcion: string;
   metodo_pago: string | null;
+  referencia_externa: string | null;
   boleto_uuid: string | null;
   creado_en: string;
 }

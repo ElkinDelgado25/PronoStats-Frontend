@@ -130,25 +130,49 @@ export default function CarteraPage() {
     const sessionId = searchParams.get("session_id");
 
     if (pago === "ok" && sessionId && sesionActiva) {
-      setConfirmando(true);
-      walletApi
-        .confirmStripeSession(sessionId)
-        .then((res) => {
+      const confirmarPago = async () => {
+        setConfirmando(true);
+        setError("");
+
+        try {
+          const res = await walletApi.confirmStripeSession(sessionId);
           setInfo(res.mensaje);
           cargar();
-        })
-        .catch((err) => {
-          setError(
-            extractError(
-              err,
-              "Pago recibido. Si el saldo no aparece, ejecuta stripe listen o intenta refrescar.",
-            ),
+          return;
+        } catch {
+          // En produccion el webhook acredita el saldo. Esperamos unos segundos
+          // para cubrir el retraso normal entre Stripe, Render y la interfaz.
+          for (let intento = 0; intento < 6; intento += 1) {
+            if (intento > 0) {
+              await new Promise((resolve) => window.setTimeout(resolve, 2500));
+            }
+            try {
+              const saldoActual = await walletApi.balance();
+              setCartera(saldoActual);
+              const acreditado = saldoActual.movimientos.some(
+                (movimiento) => movimiento.referencia_externa === sessionId,
+              );
+              if (acreditado) {
+                setInfo("Pago acreditado correctamente en tu cartera.");
+                cargar();
+                return;
+              }
+            } catch {
+              // La API puede estar iniciando; el siguiente intento reintentara la consulta.
+            }
+          }
+
+          setInfo(
+            "Pago en verificacion. El saldo se actualizara cuando Stripe entregue el webhook. " +
+              "Si no aparece en un minuto, revisa la configuracion del webhook.",
           );
-        })
-        .finally(() => {
+        } finally {
           setConfirmando(false);
           setSearchParams({}, { replace: true });
-        });
+        }
+      };
+
+      void confirmarPago();
       return;
     }
 
@@ -161,7 +185,12 @@ export default function CarteraPage() {
   async function depositarMock() {
     setError("");
     try {
-      await walletApi.deposit(Number(monto), "mock");
+      const recarga = await walletApi.recharge(Number(monto), "mock");
+      if (recarga.status === "error") {
+        setError(recarga.message);
+        return;
+      }
+      setInfo(recarga.message);
       cargar();
     } catch (err) {
       setError(extractError(err));
@@ -173,8 +202,13 @@ export default function CarteraPage() {
     setInfo("");
     setPagando(true);
     try {
-      const checkout = await walletApi.createStripeCheckout(Number(monto));
-      window.location.href = checkout.url;
+      const recarga = await walletApi.recharge(Number(monto), "stripe");
+      if (recarga.status !== "pending" || !recarga.redirect_url) {
+        setError(recarga.message);
+        setPagando(false);
+        return;
+      }
+      window.location.assign(recarga.redirect_url);
     } catch (err) {
       setError(extractError(err));
       setPagando(false);
@@ -241,7 +275,7 @@ export default function CarteraPage() {
                 onChange={(e) => setMonto(e.target.value)}
                 style={{ width: "6rem" }}
               />
-              <button onClick={depositarMock}>Ingresar (mock)</button>
+              {isDevelopment && <button onClick={depositarMock}>Ingresar (mock)</button>}
               <button
                 className="secondary"
                 onClick={depositarStripe}
@@ -255,6 +289,12 @@ export default function CarteraPage() {
                 {pagando ? "Redirigiendo..." : "Pagar con Stripe"}
               </button>
             </div>
+            {!isDevelopment && (
+              <p className="muted" style={{ marginBottom: 0 }}>
+                Las recargas de prueba directas solo estan disponibles en desarrollo. Usa Stripe
+                para recargas en este sitio.
+              </p>
+            )}
           </div>
 
           <div className="card" style={{ marginBottom: "1rem" }}>

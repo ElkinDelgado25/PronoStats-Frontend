@@ -16,7 +16,6 @@ import type {
   Cartera,
   CombinadaCalcularOut,
   MercadoCombinada,
-  MovimientoCartera,
   SeleccionCombinadaIn,
   TipoCombinada,
   UsageStats,
@@ -182,11 +181,12 @@ export const cuponesApi = {
 // ---- Boletos y cartera ----
 export const walletApi = {
   balance: () => api.get<Cartera>("/wallet").then((r) => r.data),
-  deposit: (monto: number, metodo: "mock" | "stripe" = "mock") =>
-    api.post<MovimientoCartera>("/wallet/depositos", { monto, metodo }).then((r) => r.data),
-  createStripeCheckout: (monto: number) =>
+  recharge: (amount: number, payment_method: "mock" | "stripe" | "transfer") =>
     api
-      .post<{ url: string; session_id: string }>("/wallet/stripe/checkout-session", { monto })
+      .post<{ status: "pending" | "success" | "error"; redirect_url?: string; message: string }>(
+        "/wallet/recharge",
+        { amount, payment_method },
+      )
       .then((r) => r.data),
   confirmStripeSession: (session_id: string) =>
     api
